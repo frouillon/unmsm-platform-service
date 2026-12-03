@@ -1,7 +1,9 @@
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { CatalogoPendiente, CatalogosLayout } from '../features/admin/catalogos/CatalogosLayout'
 import { GuestOnly, HomeRedirect, RequireAuth } from '../features/auth/guards'
 import { AppShell } from '../features/shell/AppShell'
 import type { Rol } from '../lib/domain'
+import { AreasAdminPage } from '../pages/AreasAdminPage'
 import { AsignadasPage } from '../pages/AsignadasPage'
 import { DetalleSolicitudPage } from '../pages/DetalleSolicitudPage'
 import { HistorialTecnicoPage } from '../pages/HistorialTecnicoPage'
@@ -73,21 +75,47 @@ export const router = createBrowserRouter([
               element: <Section title="Roles" subtitle="Qué puede hacer cada perfil dentro del portal de servicios." icon="shield" />,
             },
             {
-              path: '/admin/categorias',
-              element: <Section title="Categorías" subtitle="Tipos de solicitud que pueden registrar los estudiantes." icon="tag" />,
+              path: '/admin/catalogos',
+              element: <CatalogosLayout />,
+              children: [
+                { index: true, element: <Navigate to="/admin/catalogos/areas" replace /> },
+                { path: 'areas', element: <AreasAdminPage /> },
+                {
+                  path: 'categorias',
+                  element: (
+                    <CatalogoPendiente
+                      title="Categorías en preparación"
+                      description="La gestión administrativa de categorías se habilitará en el siguiente incremento."
+                      icon="tag"
+                    />
+                  ),
+                },
+                {
+                  path: 'prioridades',
+                  element: (
+                    <CatalogoPendiente
+                      title="Prioridades (SLA) en preparación"
+                      description="La gestión de niveles de urgencia y plazos SLA se habilitará próximamente."
+                      icon="flag"
+                    />
+                  ),
+                },
+                {
+                  path: 'estados',
+                  element: (
+                    <CatalogoPendiente
+                      title="Estados en preparación"
+                      description="La administración del catálogo de estados se habilitará próximamente."
+                      icon="layers"
+                    />
+                  ),
+                },
+              ],
             },
-            {
-              path: '/admin/prioridades',
-              element: <Section title="Prioridades" subtitle="Niveles de urgencia y su plazo máximo de atención." icon="flag" />,
-            },
-            {
-              path: '/admin/estados',
-              element: <Section title="Estados" subtitle="Etapas por las que avanza una solicitud." icon="layers" />,
-            },
-            {
-              path: '/admin/areas',
-              element: <Section title="Áreas responsables" subtitle="Equipos que atienden cada categoría." icon="building" />,
-            },
+            { path: '/admin/areas', element: <Navigate to="/admin/catalogos/areas" replace /> },
+            { path: '/admin/categorias', element: <Navigate to="/admin/catalogos/categorias" replace /> },
+            { path: '/admin/prioridades', element: <Navigate to="/admin/catalogos/prioridades" replace /> },
+            { path: '/admin/estados', element: <Navigate to="/admin/catalogos/estados" replace /> },
             {
               path: '/admin/configuracion',
               element: <Section title="Configuración" subtitle="Administra los catálogos y reglas que usa todo el sistema." icon="sliders" />,

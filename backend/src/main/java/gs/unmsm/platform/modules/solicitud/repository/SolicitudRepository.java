@@ -71,4 +71,9 @@ public interface SolicitudRepository extends JpaRepository<Solicitud, Long> {
             @Param("desde") LocalDateTime desde,
             @Param("hasta") LocalDateTime hasta,
             @Param("areaId") Long areaId);
+
+    long countByAreaId(Long areaId);
+
+    @Query("select s.area.id, count(s) from Solicitud s where s.area is not null group by s.area.id")
+    List<Object[]> contarPorArea();
 }

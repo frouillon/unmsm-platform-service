@@ -55,7 +55,9 @@ public class OpenApiConfig {
                         new Tag().name("Catálogos")
                                 .description("Categorías y prioridades disponibles para registrar solicitudes."),
                         new Tag().name("Solicitudes")
-                                .description("Registro, consulta, evidencias y flujo de estados de las solicitudes.")))
+                                .description("Registro, consulta, evidencias y flujo de estados de las solicitudes."),
+                        new Tag().name("Administración · Catálogos")
+                                .description("Gestión administrativa de áreas responsables, categorías, prioridades y estados.")))
                 .components(componentes())
                 .addSecurityItem(new SecurityRequirement().addList(ESQUEMA_JWT));
     }
