@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Button } from '../../../../components/ui/Button'
-import { Icon } from '../../../../components/ui/Icon'
-import { ApiError } from '../../../../lib/api'
+import { Button } from '../../../components/ui/Button'
+import { Icon } from '../../../components/ui/Icon'
+import { ApiError } from '../../../lib/api'
 
 type ConfirmarAccionModalProps = {
   titulo: string

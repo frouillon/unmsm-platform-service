@@ -19,7 +19,9 @@ public class CatalogoService {
     private final PrioridadRepository prioridades;
 
     public List<CategoriaResponse> categoriasActivas() {
-        return categorias.findByActivoTrueOrderByNombreAsc().stream().map(CategoriaResponse::from).toList();
+        return categorias.findByActivoTrueAndAreaActivoTrueOrderByNombreAsc().stream()
+                .map(CategoriaResponse::from)
+                .toList();
     }
 
     public List<PrioridadResponse> prioridades() {

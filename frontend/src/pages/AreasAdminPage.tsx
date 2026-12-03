@@ -11,7 +11,7 @@ import {
   fetchAreasAdmin,
 } from '../features/admin/areas/areasApi'
 import { AreaFormModal } from '../features/admin/areas/components/AreaFormModal'
-import { ConfirmarAccionModal } from '../features/admin/areas/components/ConfirmarAccionModal'
+import { ConfirmarAccionModal } from '../features/admin/catalogos/ConfirmarAccionModal'
 import type { AreaAdmin, FiltroEstadoArea, GuardarAreaPayload } from '../features/admin/areas/types'
 import { filtrarAreas, resumenDependencias } from '../features/admin/areas/validacion'
 import { useApi } from '../lib/useApi'

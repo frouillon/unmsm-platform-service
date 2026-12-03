@@ -5,6 +5,7 @@ import { AppShell } from '../features/shell/AppShell'
 import type { Rol } from '../lib/domain'
 import { AreasAdminPage } from '../pages/AreasAdminPage'
 import { AsignadasPage } from '../pages/AsignadasPage'
+import { CategoriasAdminPage } from '../pages/CategoriasAdminPage'
 import { DetalleSolicitudPage } from '../pages/DetalleSolicitudPage'
 import { HistorialTecnicoPage } from '../pages/HistorialTecnicoPage'
 import { InicioAdminPage } from '../pages/InicioAdminPage'
@@ -80,16 +81,7 @@ export const router = createBrowserRouter([
               children: [
                 { index: true, element: <Navigate to="/admin/catalogos/areas" replace /> },
                 { path: 'areas', element: <AreasAdminPage /> },
-                {
-                  path: 'categorias',
-                  element: (
-                    <CatalogoPendiente
-                      title="Categorías en preparación"
-                      description="La gestión administrativa de categorías se habilitará en el siguiente incremento."
-                      icon="tag"
-                    />
-                  ),
-                },
+                { path: 'categorias', element: <CategoriasAdminPage /> },
                 {
                   path: 'prioridades',
                   element: (

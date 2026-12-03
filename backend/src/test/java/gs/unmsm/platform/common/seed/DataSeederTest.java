@@ -1,5 +1,6 @@
 package gs.unmsm.platform.common.seed;
 
+import gs.unmsm.platform.modules.solicitud.model.Categoria;
 import gs.unmsm.platform.modules.solicitud.repository.CategoriaRepository;
 import gs.unmsm.platform.modules.solicitud.repository.EstadoRepository;
 import gs.unmsm.platform.modules.solicitud.repository.PrioridadRepository;
@@ -10,6 +11,7 @@ import gs.unmsm.platform.modules.usuario.repository.RolRepository;
 import gs.unmsm.platform.modules.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,7 @@ class DataSeederTest {
     @Autowired EstadoRepository estadoRepository;
     @Autowired UsuarioRepository usuarioRepository;
     @Autowired PasswordEncoder passwordEncoder;
+    @Autowired DataSeeder dataSeeder;
 
     @Test
     void cargaLosCatalogosBase() {
@@ -75,5 +78,17 @@ class DataSeederTest {
     @Test
     void normalizaElCorreo() {
         assertThat(DataSeeder.correoInstitucional("Lucía  Ramos")).isEqualTo("lucia.ramos@unmsm.edu.pe");
+    }
+
+    @Test
+    void noSobrescribeRequiereUbicacionSiFueModificadoPorAdmin() {
+        Categoria mantenimiento = categoriaRepository.findByNombre("Mantenimiento").orElseThrow();
+        mantenimiento.setRequiereUbicacion(true);
+        categoriaRepository.saveAndFlush(mantenimiento);
+
+        dataSeeder.run(new DefaultApplicationArguments());
+
+        assertThat(categoriaRepository.findByNombre("Mantenimiento"))
+                .hasValueSatisfying(c -> assertThat(c.getRequiereUbicacion()).isTrue());
     }
 }

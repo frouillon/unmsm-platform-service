@@ -140,7 +140,11 @@ public class DataSeeder implements ApplicationRunner {
 
     private void categoria(CategoriaSeed seed) {
         categoriaRepository.findByNombre(seed.nombre()).ifPresentOrElse(
-                existente -> existente.setRequiereUbicacion(seed.requiereUbicacion()),
+                existente -> {
+                    if (existente.getRequiereUbicacion() == null) {
+                        existente.setRequiereUbicacion(seed.requiereUbicacion());
+                    }
+                },
                 () -> categoriaRepository.save(Categoria.builder().nombre(seed.nombre()).area(area(seed.area()))
                         .requiereUbicacion(seed.requiereUbicacion()).build()));
     }
