@@ -61,7 +61,8 @@ public class SolicitudService {
                 .orElseThrow(() -> new FieldValidationException("categoriaId", "La categoría seleccionada no está disponible."));
         validarUbicacion(categoria, request);
         Prioridad prioridad = prioridades.findById(request.prioridadId())
-                .orElseThrow(() -> new FieldValidationException("prioridadId", "La prioridad seleccionada no existe."));
+                .filter(p -> Boolean.TRUE.equals(p.getActivo()))
+                .orElseThrow(() -> new FieldValidationException("prioridadId", "La prioridad seleccionada no está disponible."));
         List<EvidenciaStorage.ArchivoValidado> adjuntos = storage.validar(archivos);
 
         Estado pendiente = estados.findByNombre(EstadoNombre.PENDIENTE)

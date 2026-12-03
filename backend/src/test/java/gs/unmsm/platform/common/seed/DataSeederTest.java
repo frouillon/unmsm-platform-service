@@ -1,6 +1,8 @@
 package gs.unmsm.platform.common.seed;
 
+import gs.unmsm.platform.common.config.AjustesEsquema;
 import gs.unmsm.platform.modules.solicitud.model.Categoria;
+import gs.unmsm.platform.modules.solicitud.model.Prioridad;
 import gs.unmsm.platform.modules.solicitud.repository.CategoriaRepository;
 import gs.unmsm.platform.modules.solicitud.repository.EstadoRepository;
 import gs.unmsm.platform.modules.solicitud.repository.PrioridadRepository;
@@ -9,10 +11,12 @@ import gs.unmsm.platform.modules.usuario.model.Usuario;
 import gs.unmsm.platform.modules.usuario.repository.AreaRepository;
 import gs.unmsm.platform.modules.usuario.repository.RolRepository;
 import gs.unmsm.platform.modules.usuario.repository.UsuarioRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +34,9 @@ class DataSeederTest {
     @Autowired UsuarioRepository usuarioRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired DataSeeder dataSeeder;
+    @Autowired AjustesEsquema ajustesEsquema;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired EntityManager entityManager;
 
     @Test
     void cargaLosCatalogosBase() {
@@ -41,7 +48,15 @@ class DataSeederTest {
                 .hasValueSatisfying(p -> {
                     assertThat(p.getSlaDias()).isEqualTo(1);
                     assertThat(p.getDiasHabiles()).isFalse();
+                    assertThat(p.getOrden()).isEqualTo(1);
+                    assertThat(p.getActivo()).isTrue();
                 });
+        assertThat(prioridadRepository.findByNombre("Alta"))
+                .hasValueSatisfying(p -> assertThat(p.getOrden()).isEqualTo(2));
+        assertThat(prioridadRepository.findByNombre("Media"))
+                .hasValueSatisfying(p -> assertThat(p.getOrden()).isEqualTo(3));
+        assertThat(prioridadRepository.findByNombre("Baja"))
+                .hasValueSatisfying(p -> assertThat(p.getOrden()).isEqualTo(4));
         assertThat(estadoRepository.findByNombre("Cerrado"))
                 .hasValueSatisfying(e -> assertThat(e.getOrden()).isEqualTo(6));
         assertThat(areaRepository.findByNombre("Tecnologías de la información"))
@@ -90,5 +105,74 @@ class DataSeederTest {
 
         assertThat(categoriaRepository.findByNombre("Mantenimiento"))
                 .hasValueSatisfying(c -> assertThat(c.getRequiereUbicacion()).isTrue());
+    }
+
+    @Test
+    void noSobrescribeCambiosDeAdminEnPrioridadesAlReejecutarSeedYAjustesEsquema() {
+        Prioridad urgente = prioridadRepository.findByNombre("Urgente").orElseThrow();
+        urgente.setSlaDias(2);
+        urgente.setDiasHabiles(true);
+        urgente.setOrden(10);
+        urgente.setActivo(false);
+        prioridadRepository.saveAndFlush(urgente);
+
+        ajustesEsquema.completarPrioridadesHeredadas();
+        dataSeeder.run(new DefaultApplicationArguments());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(prioridadRepository.findByNombre("Urgente"))
+                .hasValueSatisfying(p -> {
+                    assertThat(p.getSlaDias()).isEqualTo(2);
+                    assertThat(p.getDiasHabiles()).isTrue();
+                    assertThat(p.getOrden()).isEqualTo(10);
+                    assertThat(p.getActivo()).isFalse();
+                });
+    }
+
+    @Test
+    void completaOrdenYActivoNulosEnPrioridadesHeredadasConAjustesEsquema() {
+        Prioridad baja = prioridadRepository.findByNombre("Baja").orElseThrow();
+        Prioridad heredada = prioridadRepository.saveAndFlush(Prioridad.builder()
+                .nombre("Heredada sin orden")
+                .slaDias(5)
+                .diasHabiles(true)
+                .orden(null)
+                .activo(null)
+                .build());
+        jdbc.update("update prioridad set orden = null, activo = null where id = ?", baja.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        ajustesEsquema.completarPrioridadesHeredadas();
+
+        assertThat(prioridadRepository.findById(baja.getId()))
+                .hasValueSatisfying(p -> {
+                    assertThat(p.getOrden()).isEqualTo(4);
+                    assertThat(p.getActivo()).isTrue();
+                });
+        assertThat(prioridadRepository.findById(heredada.getId()))
+                .hasValueSatisfying(p -> {
+                    assertThat(p.getOrden()).isEqualTo(5);
+                    assertThat(p.getActivo()).isTrue();
+                });
+    }
+
+    @Test
+    void completaOrdenYActivoNulosEnPrioridadesBaseConDataSeeder() {
+        Prioridad alta = prioridadRepository.findByNombre("Alta").orElseThrow();
+        jdbc.update("update prioridad set orden = null, activo = null where id = ?", alta.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        dataSeeder.run(new DefaultApplicationArguments());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(prioridadRepository.findById(alta.getId()))
+                .hasValueSatisfying(p -> {
+                    assertThat(p.getOrden()).isEqualTo(2);
+                    assertThat(p.getActivo()).isTrue();
+                });
     }
 }

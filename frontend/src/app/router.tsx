@@ -17,6 +17,7 @@ import { MisSolicitudesPage } from '../pages/MisSolicitudesPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { NotificacionesPage } from '../pages/NotificacionesPage'
 import { NuevaSolicitudPage } from '../pages/NuevaSolicitudPage'
+import { PrioridadesAdminPage } from '../pages/PrioridadesAdminPage'
 import { ReportesPage } from '../pages/ReportesPage'
 import { SectionPlaceholder as Section } from '../pages/SectionPlaceholder'
 import { SolicitudesAdminPage } from '../pages/SolicitudesAdminPage'
@@ -82,16 +83,7 @@ export const router = createBrowserRouter([
                 { index: true, element: <Navigate to="/admin/catalogos/areas" replace /> },
                 { path: 'areas', element: <AreasAdminPage /> },
                 { path: 'categorias', element: <CategoriasAdminPage /> },
-                {
-                  path: 'prioridades',
-                  element: (
-                    <CatalogoPendiente
-                      title="Prioridades (SLA) en preparación"
-                      description="La gestión de niveles de urgencia y plazos SLA se habilitará próximamente."
-                      icon="flag"
-                    />
-                  ),
-                },
+                { path: 'prioridades', element: <PrioridadesAdminPage /> },
                 {
                   path: 'estados',
                   element: (

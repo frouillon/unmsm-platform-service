@@ -81,4 +81,9 @@ public interface SolicitudRepository extends JpaRepository<Solicitud, Long> {
 
     @Query("select s.categoria.id, count(s) from Solicitud s where s.categoria is not null group by s.categoria.id")
     List<Object[]> contarPorCategoria();
+
+    long countByPrioridadId(Long prioridadId);
+
+    @Query("select s.prioridad.id, count(s) from Solicitud s where s.prioridad is not null group by s.prioridad.id")
+    List<Object[]> contarPorPrioridad();
 }

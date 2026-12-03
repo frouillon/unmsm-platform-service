@@ -25,6 +25,6 @@ public class CatalogoService {
     }
 
     public List<PrioridadResponse> prioridades() {
-        return prioridades.findAllByOrderBySlaDiasDesc().stream().map(PrioridadResponse::from).toList();
+        return prioridades.listarActivasOrdenadas().stream().map(PrioridadResponse::from).toList();
     }
 }

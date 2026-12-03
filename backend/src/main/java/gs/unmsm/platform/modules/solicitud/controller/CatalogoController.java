@@ -37,11 +37,11 @@ public class CatalogoController {
 
     @GetMapping("/prioridades")
     @Operation(
-            summary = "Listar prioridades",
-            description = "Devuelve las prioridades con su SLA en días y si el plazo se cuenta en días hábiles. "
-                    + "Requiere autenticación.")
+            summary = "Listar prioridades activas",
+            description = "Devuelve las prioridades activas ordenadas por nivel de prioridad/orden, con su SLA en días "
+                    + "y si el plazo se cuenta en días hábiles. Requiere autenticación.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Listado de prioridades."),
+            @ApiResponse(responseCode = "200", description = "Listado de prioridades activas."),
             @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
     })
     public List<PrioridadResponse> prioridades() {

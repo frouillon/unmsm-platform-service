@@ -56,7 +56,7 @@ public class DataSeeder implements ApplicationRunner {
     private String demoPassword;
 
     private record CategoriaSeed(String nombre, String area, boolean requiereUbicacion) {}
-    private record PrioridadSeed(String nombre, int slaDias, boolean diasHabiles) {}
+    private record PrioridadSeed(String nombre, int slaDias, boolean diasHabiles, int orden) {}
     private record UsuarioSeed(String nombres, String rol, String area, boolean activo, String password) {
         private UsuarioSeed(String nombres, String rol, String area, boolean activo) {
             this(nombres, rol, area, activo, null);
@@ -82,10 +82,10 @@ public class DataSeeder implements ApplicationRunner {
         ).forEach(this::categoria);
 
         List.of(
-                new PrioridadSeed("Baja", 14, true),
-                new PrioridadSeed("Media", 7, true),
-                new PrioridadSeed("Alta", 3, true),
-                new PrioridadSeed("Urgente", 1, false)
+                new PrioridadSeed("Urgente", 1, false, 1),
+                new PrioridadSeed("Alta", 3, true, 2),
+                new PrioridadSeed("Media", 7, true, 3),
+                new PrioridadSeed("Baja", 14, true, 4)
         ).forEach(this::prioridad);
 
         List<String> estados = List.of(EstadoNombre.PENDIENTE, EstadoNombre.EN_REVISION, EstadoNombre.ASIGNADO,
@@ -150,10 +150,22 @@ public class DataSeeder implements ApplicationRunner {
     }
 
     private void prioridad(PrioridadSeed seed) {
-        if (prioridadRepository.findByNombre(seed.nombre()).isEmpty()) {
-            prioridadRepository.save(Prioridad.builder()
-                    .nombre(seed.nombre()).slaDias(seed.slaDias()).diasHabiles(seed.diasHabiles()).build());
-        }
+        prioridadRepository.findByNombre(seed.nombre()).ifPresentOrElse(
+                existente -> {
+                    if (existente.getOrden() == null) {
+                        existente.setOrden(seed.orden());
+                    }
+                    if (existente.getActivo() == null) {
+                        existente.setActivo(true);
+                    }
+                },
+                () -> prioridadRepository.save(Prioridad.builder()
+                        .nombre(seed.nombre())
+                        .slaDias(seed.slaDias())
+                        .diasHabiles(seed.diasHabiles())
+                        .orden(seed.orden())
+                        .activo(true)
+                        .build()));
     }
 
     private void estado(String nombre, int orden) {
