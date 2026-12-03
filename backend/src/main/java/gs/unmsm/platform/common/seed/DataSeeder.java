@@ -57,6 +57,7 @@ public class DataSeeder implements ApplicationRunner {
 
     private record CategoriaSeed(String nombre, String area, boolean requiereUbicacion) {}
     private record PrioridadSeed(String nombre, int slaDias, boolean diasHabiles, int orden) {}
+    private record EstadoSeed(String codigo, String nombre, String descripcion, int orden, boolean esFinal) {}
     private record UsuarioSeed(String nombres, String rol, String area, boolean activo, String password) {
         private UsuarioSeed(String nombres, String rol, String area, boolean activo) {
             this(nombres, rol, area, activo, null);
@@ -88,11 +89,20 @@ public class DataSeeder implements ApplicationRunner {
                 new PrioridadSeed("Baja", 14, true, 4)
         ).forEach(this::prioridad);
 
-        List<String> estados = List.of(EstadoNombre.PENDIENTE, EstadoNombre.EN_REVISION, EstadoNombre.ASIGNADO,
-                EstadoNombre.EN_PROCESO, EstadoNombre.RESUELTO, EstadoNombre.CERRADO);
-        for (int i = 0; i < estados.size(); i++) {
-            estado(estados.get(i), i + 1);
-        }
+        List.of(
+                new EstadoSeed("PENDIENTE", EstadoNombre.PENDIENTE,
+                        "Solicitud registrada a la espera de revisión inicial.", 1, false),
+                new EstadoSeed("EN_REVISION", EstadoNombre.EN_REVISION,
+                        "Solicitud en evaluación por el supervisor o administrador del área.", 2, false),
+                new EstadoSeed("ASIGNADO", EstadoNombre.ASIGNADO,
+                        "Solicitud asignada a un técnico responsable del área.", 3, false),
+                new EstadoSeed("EN_PROCESO", EstadoNombre.EN_PROCESO,
+                        "Solicitud actualmente en atención técnica.", 4, false),
+                new EstadoSeed("RESUELTO", EstadoNombre.RESUELTO,
+                        "Atención técnica concluida pendiente de cierre final.", 5, false),
+                new EstadoSeed("CERRADO", EstadoNombre.CERRADO,
+                        "Solicitud cerrada definitivamente; no admite nuevos cambios ni comentarios.", 6, true)
+        ).forEach(this::estado);
 
         corregirCorreo("kenner.tataja@unmsm.edu.pe", "Kenner Tataje");
 
@@ -168,9 +178,17 @@ public class DataSeeder implements ApplicationRunner {
                         .build()));
     }
 
-    private void estado(String nombre, int orden) {
-        if (estadoRepository.findByNombre(nombre).isEmpty()) {
-            estadoRepository.save(Estado.builder().nombre(nombre).orden(orden).build());
+    private void estado(EstadoSeed seed) {
+        if (estadoRepository.findByNombre(seed.nombre()).isEmpty()) {
+            estadoRepository.save(Estado.builder()
+                    .codigo(seed.codigo())
+                    .nombre(seed.nombre())
+                    .descripcion(seed.descripcion())
+                    .orden(seed.orden())
+                    .esFinal(seed.esFinal())
+                    .esSistema(true)
+                    .activo(true)
+                    .build());
         }
     }
 

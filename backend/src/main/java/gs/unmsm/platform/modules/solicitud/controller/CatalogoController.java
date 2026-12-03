@@ -1,6 +1,7 @@
 package gs.unmsm.platform.modules.solicitud.controller;
 
 import gs.unmsm.platform.modules.solicitud.dto.CategoriaResponse;
+import gs.unmsm.platform.modules.solicitud.dto.EstadoResponse;
 import gs.unmsm.platform.modules.solicitud.dto.PrioridadResponse;
 import gs.unmsm.platform.modules.solicitud.service.CatalogoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,7 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/catalogos")
-@Tag(name = "Catálogos", description = "Categorías y prioridades disponibles para registrar solicitudes.")
+@Tag(name = "Catálogos", description = "Categorías, prioridades y estados disponibles para registrar y consultar solicitudes.")
 @RequiredArgsConstructor
 public class CatalogoController {
 
@@ -46,5 +47,18 @@ public class CatalogoController {
     })
     public List<PrioridadResponse> prioridades() {
         return catalogoService.prioridades();
+    }
+
+    @GetMapping("/estados")
+    @Operation(
+            summary = "Listar estados activos",
+            description = "Devuelve los estados activos ordenados ascendentemente por orden de presentación. "
+                    + "Requiere autenticación.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Listado de estados activos."),
+            @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
+    })
+    public List<EstadoResponse> estados() {
+        return catalogoService.estadosActivos();
     }
 }

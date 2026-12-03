@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
-import { CatalogoPendiente, CatalogosLayout } from '../features/admin/catalogos/CatalogosLayout'
+import { CatalogosLayout } from '../features/admin/catalogos/CatalogosLayout'
 import { GuestOnly, HomeRedirect, RequireAuth } from '../features/auth/guards'
 import { AppShell } from '../features/shell/AppShell'
 import type { Rol } from '../lib/domain'
@@ -7,6 +7,7 @@ import { AreasAdminPage } from '../pages/AreasAdminPage'
 import { AsignadasPage } from '../pages/AsignadasPage'
 import { CategoriasAdminPage } from '../pages/CategoriasAdminPage'
 import { DetalleSolicitudPage } from '../pages/DetalleSolicitudPage'
+import { EstadosAdminPage } from '../pages/EstadosAdminPage'
 import { HistorialTecnicoPage } from '../pages/HistorialTecnicoPage'
 import { InicioAdminPage } from '../pages/InicioAdminPage'
 import { InicioEstudiantePage } from '../pages/InicioEstudiantePage'
@@ -84,16 +85,7 @@ export const router = createBrowserRouter([
                 { path: 'areas', element: <AreasAdminPage /> },
                 { path: 'categorias', element: <CategoriasAdminPage /> },
                 { path: 'prioridades', element: <PrioridadesAdminPage /> },
-                {
-                  path: 'estados',
-                  element: (
-                    <CatalogoPendiente
-                      title="Estados en preparación"
-                      description="La administración del catálogo de estados se habilitará próximamente."
-                      icon="layers"
-                    />
-                  ),
-                },
+                { path: 'estados', element: <EstadosAdminPage /> },
               ],
             },
             { path: '/admin/areas', element: <Navigate to="/admin/catalogos/areas" replace /> },

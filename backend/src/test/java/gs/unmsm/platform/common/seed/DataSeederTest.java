@@ -2,6 +2,8 @@ package gs.unmsm.platform.common.seed;
 
 import gs.unmsm.platform.common.config.AjustesEsquema;
 import gs.unmsm.platform.modules.solicitud.model.Categoria;
+import gs.unmsm.platform.modules.solicitud.model.Estado;
+import gs.unmsm.platform.modules.solicitud.model.EstadoNombre;
 import gs.unmsm.platform.modules.solicitud.model.Prioridad;
 import gs.unmsm.platform.modules.solicitud.repository.CategoriaRepository;
 import gs.unmsm.platform.modules.solicitud.repository.EstadoRepository;
@@ -57,10 +59,25 @@ class DataSeederTest {
                 .hasValueSatisfying(p -> assertThat(p.getOrden()).isEqualTo(3));
         assertThat(prioridadRepository.findByNombre("Baja"))
                 .hasValueSatisfying(p -> assertThat(p.getOrden()).isEqualTo(4));
-        assertThat(estadoRepository.findByNombre("Cerrado"))
-                .hasValueSatisfying(e -> assertThat(e.getOrden()).isEqualTo(6));
+        verificarEstadoBase(EstadoNombre.PENDIENTE, "PENDIENTE", 1, false);
+        verificarEstadoBase(EstadoNombre.EN_REVISION, "EN_REVISION", 2, false);
+        verificarEstadoBase(EstadoNombre.ASIGNADO, "ASIGNADO", 3, false);
+        verificarEstadoBase(EstadoNombre.EN_PROCESO, "EN_PROCESO", 4, false);
+        verificarEstadoBase(EstadoNombre.RESUELTO, "RESUELTO", 5, false);
+        verificarEstadoBase(EstadoNombre.CERRADO, "CERRADO", 6, true);
         assertThat(areaRepository.findByNombre("Tecnologías de la información"))
                 .hasValueSatisfying(a -> assertThat(a.getResponsable().getNombres()).isEqualTo("Carlos Quispe"));
+    }
+
+    private void verificarEstadoBase(String nombre, String codigo, int orden, boolean esFinal) {
+        assertThat(estadoRepository.findByNombre(nombre))
+                .hasValueSatisfying(e -> {
+                    assertThat(e.getCodigo()).isEqualTo(codigo);
+                    assertThat(e.getOrden()).isEqualTo(orden);
+                    assertThat(e.getEsFinal()).isEqualTo(esFinal);
+                    assertThat(e.getEsSistema()).isTrue();
+                    assertThat(e.getActivo()).isTrue();
+                });
     }
 
     @Test
@@ -174,5 +191,71 @@ class DataSeederTest {
                     assertThat(p.getOrden()).isEqualTo(2);
                     assertThat(p.getActivo()).isTrue();
                 });
+    }
+
+    @Test
+    void completaColumnasNulasEnEstadosBaseYHeredadosConAjustesEsquema() {
+        Estado pendiente = estadoRepository.findByNombre(EstadoNombre.PENDIENTE).orElseThrow();
+        Estado cerrado = estadoRepository.findByNombre(EstadoNombre.CERRADO).orElseThrow();
+        Estado heredado = estadoRepository.saveAndFlush(Estado.builder()
+                .codigo(null)
+                .nombre("Heredado previo")
+                .descripcion(null)
+                .orden(9)
+                .esFinal(null)
+                .esSistema(null)
+                .activo(null)
+                .build());
+
+        jdbc.update(
+                "update estado set codigo = null, es_sistema = null, es_final = null, activo = null where id in (?, ?)",
+                pendiente.getId(), cerrado.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        ajustesEsquema.completarEstadosHeredados();
+
+        assertThat(estadoRepository.findById(pendiente.getId()))
+                .hasValueSatisfying(e -> {
+                    assertThat(e.getCodigo()).isEqualTo("PENDIENTE");
+                    assertThat(e.getEsSistema()).isTrue();
+                    assertThat(e.getEsFinal()).isFalse();
+                    assertThat(e.getActivo()).isTrue();
+                });
+        assertThat(estadoRepository.findById(cerrado.getId()))
+                .hasValueSatisfying(e -> {
+                    assertThat(e.getCodigo()).isEqualTo("CERRADO");
+                    assertThat(e.getEsSistema()).isTrue();
+                    assertThat(e.getEsFinal()).isTrue();
+                    assertThat(e.getActivo()).isTrue();
+                });
+        assertThat(estadoRepository.findById(heredado.getId()))
+                .hasValueSatisfying(e -> {
+                    assertThat(e.getCodigo()).isEqualTo("ESTADO_" + heredado.getId());
+                    assertThat(e.getEsSistema()).isFalse();
+                    assertThat(e.getEsFinal()).isFalse();
+                    assertThat(e.getActivo()).isTrue();
+                });
+    }
+
+    @Test
+    void noSobrescribeDescripcionEditadaOVaciadaDeEstadosAlReejecutarAjustesYSeed() {
+        Estado pendiente = estadoRepository.findByNombre(EstadoNombre.PENDIENTE).orElseThrow();
+        Estado resuelto = estadoRepository.findByNombre(EstadoNombre.RESUELTO).orElseThrow();
+        pendiente.setDescripcion("Descripción personalizada por el administrador.");
+        resuelto.setDescripcion(null);
+        estadoRepository.saveAndFlush(pendiente);
+        estadoRepository.saveAndFlush(resuelto);
+
+        ajustesEsquema.completarEstadosHeredados();
+        dataSeeder.run(new DefaultApplicationArguments());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(estadoRepository.findById(pendiente.getId()))
+                .hasValueSatisfying(e -> assertThat(e.getDescripcion())
+                        .isEqualTo("Descripción personalizada por el administrador."));
+        assertThat(estadoRepository.findById(resuelto.getId()))
+                .hasValueSatisfying(e -> assertThat(e.getDescripcion()).isNull());
     }
 }

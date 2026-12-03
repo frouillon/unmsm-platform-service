@@ -53,7 +53,7 @@ public class OpenApiConfig {
                         new Tag().name("Autenticación")
                                 .description("Inicio de sesión y datos del usuario autenticado."),
                         new Tag().name("Catálogos")
-                                .description("Categorías y prioridades disponibles para registrar solicitudes."),
+                                .description("Categorías, prioridades y estados disponibles para registrar y consultar solicitudes."),
                         new Tag().name("Solicitudes")
                                 .description("Registro, consulta, evidencias y flujo de estados de las solicitudes."),
                         new Tag().name("Administración · Catálogos")

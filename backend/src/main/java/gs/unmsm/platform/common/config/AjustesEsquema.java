@@ -32,6 +32,16 @@ public class AjustesEsquema implements ApplicationRunner {
 
     private static final Map<String, Integer> ORDEN_PRIORIDADES_BASE = crearOrdenBase();
 
+    private record EstadoBaseBackfill(String nombreMinusculas, String codigo, boolean esFinal) {}
+
+    private static final List<EstadoBaseBackfill> ESTADOS_BASE = List.of(
+            new EstadoBaseBackfill("pendiente", "PENDIENTE", false),
+            new EstadoBaseBackfill("en revisión", "EN_REVISION", false),
+            new EstadoBaseBackfill("asignado", "ASIGNADO", false),
+            new EstadoBaseBackfill("en proceso", "EN_PROCESO", false),
+            new EstadoBaseBackfill("resuelto", "RESUELTO", false),
+            new EstadoBaseBackfill("cerrado", "CERRADO", true));
+
     private final JdbcTemplate jdbc;
 
     private static Map<String, Integer> crearOrdenBase() {
@@ -49,6 +59,7 @@ public class AjustesEsquema implements ApplicationRunner {
         // El consolidado diario es un aviso general, sin solicitud asociada.
         admitirNulos("notificacion", "solicitud_id", "bigint");
         completarPrioridadesHeredadas();
+        completarEstadosHeredados();
     }
 
     /**
@@ -83,6 +94,46 @@ public class AjustesEsquema implements ApplicationRunner {
         int totalOrdenadas = ordenadasBase + sinOrden.size();
         if (totalOrdenadas > 0) {
             log.info("Backfill de prioridad.orden aplicado en {} filas heredadas.", totalOrdenadas);
+        }
+    }
+
+    /**
+     * Completa de forma idempotente {@code codigo}, {@code es_sistema}, {@code es_final} y {@code activo}
+     * en filas existentes de {@code estado} que quedaron con {@code NULL} tras agregar las columnas
+     * por {@code ddl-auto=update}. Nunca sobrescribe {@code descripcion} ni valores distintos de {@code NULL}.
+     */
+    public void completarEstadosHeredados() {
+        int codigosBase = 0;
+        int sistemaBase = 0;
+        int finalBase = 0;
+        int activosBase = 0;
+
+        for (EstadoBaseBackfill base : ESTADOS_BASE) {
+            codigosBase += jdbc.update(
+                    "update estado set codigo = ? where codigo is null and lower(nombre) = ?",
+                    base.codigo(), base.nombreMinusculas());
+            sistemaBase += jdbc.update(
+                    "update estado set es_sistema = true where es_sistema is null and lower(nombre) = ?",
+                    base.nombreMinusculas());
+            finalBase += jdbc.update(
+                    "update estado set es_final = ? where es_final is null and lower(nombre) = ?",
+                    base.esFinal(), base.nombreMinusculas());
+            activosBase += jdbc.update(
+                    "update estado set activo = true where activo is null and lower(nombre) = ?",
+                    base.nombreMinusculas());
+        }
+
+        int codigosOtros = jdbc.update("update estado set codigo = concat('ESTADO_', id) where codigo is null");
+        int sistemaOtros = jdbc.update("update estado set es_sistema = false where es_sistema is null");
+        int finalOtros = jdbc.update("update estado set es_final = false where es_final is null");
+        int activosOtros = jdbc.update("update estado set activo = true where activo is null");
+
+        int totalActualizaciones = codigosBase + sistemaBase + finalBase + activosBase
+                + codigosOtros + sistemaOtros + finalOtros + activosOtros;
+        if (totalActualizaciones > 0) {
+            log.info("Backfill de estado aplicado (codigos={}, es_sistema={}, es_final={}, activo={}).",
+                    codigosBase + codigosOtros, sistemaBase + sistemaOtros,
+                    finalBase + finalOtros, activosBase + activosOtros);
         }
     }
 

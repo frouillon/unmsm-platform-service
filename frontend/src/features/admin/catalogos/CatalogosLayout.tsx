@@ -1,5 +1,4 @@
 import { NavLink, Outlet } from 'react-router'
-import { EmptyState } from '../../../components/ui/EmptyState'
 import { Icon, type IconName } from '../../../components/ui/Icon'
 import { PageHeader } from '../../../components/ui/PageHeader'
 
@@ -48,13 +47,5 @@ export function CatalogosLayout() {
 
       <Outlet />
     </>
-  )
-}
-
-export function CatalogoPendiente({ title, description, icon }: { title: string; description: string; icon: IconName }) {
-  return (
-    <div className="rounded-card border border-line bg-surface">
-      <EmptyState icon={icon} title={title} description={description} />
-    </div>
   )
 }
