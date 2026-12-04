@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -39,11 +40,16 @@ class DashboardServiceTest {
     }
 
     @Test
-    void elEstudianteConsultaSoloSusSolicitudes() {
+    void elEstudianteConsultaSoloSusSolicitudesConIndicadoresRf39() {
         when(dashboard.total(eq(10L), isNull(), isNull())).thenReturn(5L);
         when(dashboard.vencidas(eq(10L), isNull(), isNull(), eq(AHORA))).thenReturn(1L);
         when(dashboard.porEstado(eq(10L), isNull(), isNull()))
-                .thenReturn(List.<Object[]>of(new Object[]{"Pendiente", 3L}, new Object[]{"Resuelto", 2L}));
+                .thenReturn(List.<Object[]>of(
+                        new Object[]{"Pendiente", 2L},
+                        new Object[]{"En proceso", 1L},
+                        new Object[]{"Resuelto", 2L}));
+        when(dashboard.porCategoria(eq(10L), isNull(), isNull()))
+                .thenReturn(List.<Object[]>of(new Object[]{"Soporte informático", 5L}));
         when(dashboard.porArea(eq(10L), isNull(), isNull()))
                 .thenReturn(List.<Object[]>of(new Object[]{"Mantenimiento", 5L}));
         when(dashboard.porPrioridad(eq(10L), isNull(), isNull()))
@@ -53,9 +59,12 @@ class DashboardServiceTest {
                 new UsuarioAutenticado(10L, "Andrea", RolNombre.ESTUDIANTE, null));
 
         assertThat(r.total()).isEqualTo(5);
+        assertThat(r.pendientes()).isEqualTo(2);
+        assertThat(r.enProceso()).isEqualTo(1);
+        assertThat(r.resueltas()).isEqualTo(2);
         assertThat(r.vencidas()).isEqualTo(1);
-        assertThat(r.porEstado()).extracting("nombre").containsExactly("Pendiente", "Resuelto");
-        assertThat(r.porEstado()).extracting("cantidad").containsExactly(3L, 2L);
+        assertThat(r.porcentajeResolucion()).isEqualByComparingTo(new BigDecimal("40.0"));
+        assertThat(r.porCategoria()).extracting("nombre").containsExactly("Soporte informático");
         verify(dashboard).total(10L, null, null);
     }
 
@@ -65,7 +74,9 @@ class DashboardServiceTest {
                 new UsuarioAutenticado(20L, "Ronald", RolNombre.SUPERVISOR, null));
 
         assertThat(r.total()).isZero();
+        assertThat(r.porcentajeResolucion()).isNull();
         assertThat(r.porEstado()).isEmpty();
+        assertThat(r.porCategoria()).isEmpty();
     }
 
     @Test
@@ -73,6 +84,7 @@ class DashboardServiceTest {
         when(dashboard.total(isNull(), isNull(), isNull())).thenReturn(20L);
         when(dashboard.vencidas(isNull(), isNull(), isNull(), any())).thenReturn(0L);
         when(dashboard.porEstado(isNull(), isNull(), isNull())).thenReturn(List.of());
+        when(dashboard.porCategoria(isNull(), isNull(), isNull())).thenReturn(List.of());
         when(dashboard.porArea(isNull(), isNull(), isNull())).thenReturn(List.of());
         when(dashboard.porPrioridad(isNull(), isNull(), isNull())).thenReturn(List.of());
 
@@ -80,6 +92,7 @@ class DashboardServiceTest {
                 new UsuarioAutenticado(1L, "Admin", RolNombre.ADMINISTRADOR, null));
 
         assertThat(r.total()).isEqualTo(20);
+        assertThat(r.porcentajeResolucion()).isEqualByComparingTo(BigDecimal.ZERO.setScale(1));
         verify(dashboard).total(null, null, null);
     }
 }

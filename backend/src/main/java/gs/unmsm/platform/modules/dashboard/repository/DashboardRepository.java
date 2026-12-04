@@ -73,4 +73,17 @@ public interface DashboardRepository extends JpaRepository<Solicitud, Long> {
             @Param("solicitanteId") Long solicitanteId,
             @Param("tecnicoId") Long tecnicoId,
             @Param("areaId") Long areaId);
+
+    @Query("""
+            select s.categoria.nombre, count(s) from Solicitud s
+            where (:solicitanteId is null or s.solicitante.id = :solicitanteId)
+              and (:tecnicoId is null or s.tecnico.id = :tecnicoId)
+              and (:areaId is null or s.area.id = :areaId)
+            group by s.categoria.nombre
+            order by s.categoria.nombre
+            """)
+    List<Object[]> porCategoria(
+            @Param("solicitanteId") Long solicitanteId,
+            @Param("tecnicoId") Long tecnicoId,
+            @Param("areaId") Long areaId);
 }

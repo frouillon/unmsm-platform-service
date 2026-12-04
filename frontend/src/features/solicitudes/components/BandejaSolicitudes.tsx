@@ -13,6 +13,7 @@ import { formatFecha } from '../../../lib/format'
 import { estaAtendida } from '../../../lib/plazo'
 import { useApi } from '../../../lib/useApi'
 import type { SolicitudResumen } from '../types'
+import { enRangoFecha } from './bandejaFiltros'
 
 const ORDENES = {
   recientes: 'Más recientes primero',
@@ -71,6 +72,8 @@ export function BandejaSolicitudes({
   const estado = params.get('estado') ?? ''
   const categoria = params.get('categoria') ?? ''
   const prioridad = params.get('prioridad') ?? ''
+  const desde = params.get('desde') ?? ''
+  const hasta = params.get('hasta') ?? ''
   const orden: Orden = (params.get('orden') as Orden) in ORDENES ? (params.get('orden') as Orden) : 'recientes'
 
   const setFiltro = (clave: string, valor: string) => {
@@ -95,11 +98,12 @@ export function BandejaSolicitudes({
         (!termino || normalizar(`${s.codigo} ${s.asunto}`).includes(termino)) &&
         (!estado || s.estado === estado) &&
         (!categoria || s.categoria === categoria) &&
-        (!prioridad || s.prioridad === prioridad),
+        (!prioridad || s.prioridad === prioridad) &&
+        enRangoFecha(s.fechaCreacion, desde, hasta),
     ),
     orden,
   )
-  const hayFiltros = Boolean(q || estado || categoria || prioridad)
+  const hayFiltros = Boolean(q || estado || categoria || prioridad || desde || hasta)
 
   return (
     <>
@@ -146,6 +150,28 @@ export function BandejaSolicitudes({
               <option key={p}>{p}</option>
             ))}
           </select>
+          <label className="flex items-center gap-1.5 text-[13px] text-muted">
+            <span className="sr-only sm:not-sr-only">Desde</span>
+            <input
+              type="date"
+              aria-label="Fecha desde"
+              value={desde}
+              max={hasta || undefined}
+              onChange={(e) => setFiltro('desde', e.target.value)}
+              className={selectClass}
+            />
+          </label>
+          <label className="flex items-center gap-1.5 text-[13px] text-muted">
+            <span className="sr-only sm:not-sr-only">Hasta</span>
+            <input
+              type="date"
+              aria-label="Fecha hasta"
+              value={hasta}
+              min={desde || undefined}
+              onChange={(e) => setFiltro('hasta', e.target.value)}
+              className={selectClass}
+            />
+          </label>
           <select
             aria-label="Orden"
             value={orden}

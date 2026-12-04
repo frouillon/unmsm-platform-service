@@ -4,7 +4,11 @@ import type { Dashboard } from './types'
 
 const base: Dashboard = {
   total: 10,
+  pendientes: 4,
+  enProceso: 3,
+  resueltas: 3,
   vencidas: 2,
+  porcentajeResolucion: 30,
   porEstado: [
     { nombre: 'Pendiente', cantidad: 3 },
     { nombre: 'En revisión', cantidad: 1 },
@@ -13,6 +17,7 @@ const base: Dashboard = {
     { nombre: 'Resuelto', cantidad: 2 },
     { nombre: 'Cerrado', cantidad: 1 },
   ],
+  porCategoria: [],
   porArea: [],
   porPrioridad: [],
 }
