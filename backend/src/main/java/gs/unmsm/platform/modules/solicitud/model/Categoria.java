@@ -20,6 +20,9 @@ public class Categoria {
     @Column(name = "nombre", nullable = false, unique = true, length = 100)
     private String nombre;
 
+    @Column(name = "descripcion", length = 255)
+    private String descripcion;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "area_id", nullable = false)
     private Area area;
@@ -30,7 +33,8 @@ public class Categoria {
 
     /** Si es true, el estudiante debe indicar pabellón, piso y ambiente. Null equivale a false. */
     @Column(name = "requiere_ubicacion")
-    private Boolean requiereUbicacion;
+    @Builder.Default
+    private Boolean requiereUbicacion = false;
 
     public boolean exigeUbicacion() {
         return Boolean.TRUE.equals(requiereUbicacion);

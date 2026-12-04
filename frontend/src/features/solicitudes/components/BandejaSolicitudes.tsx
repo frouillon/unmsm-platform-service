@@ -87,6 +87,7 @@ export function BandejaSolicitudes({
 
   const todas = preparar ? preparar(solicitudes.data ?? []) : (solicitudes.data ?? [])
   const categorias = [...new Set(todas.map((s) => s.categoria))].sort()
+  const prioridades = [...new Set([...PRIORIDADES, ...todas.map((s) => s.prioridad)])]
   const termino = normalizar(q.trim())
   const filtradas = ordenar(
     todas.filter(
@@ -141,7 +142,7 @@ export function BandejaSolicitudes({
             className={selectClass}
           >
             <option value="">Todas las prioridades</option>
-            {PRIORIDADES.map((p) => (
+            {prioridades.map((p) => (
               <option key={p}>{p}</option>
             ))}
           </select>

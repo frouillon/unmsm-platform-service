@@ -35,4 +35,13 @@ public interface HistorialEstadoRepository extends JpaRepository<HistorialEstado
             group by h.solicitud.id
             """)
     List<UltimoMovimiento> fechasDeResolucion(@Param("ids") Collection<Long> ids);
+
+    @Query("select count(h) from HistorialEstado h where h.estadoOrigen.id = :estadoId or h.estadoDestino.id = :estadoId")
+    long contarPorEstado(@Param("estadoId") Long estadoId);
+
+    @Query("select h.estadoDestino.id, count(h) from HistorialEstado h where h.estadoDestino is not null group by h.estadoDestino.id")
+    List<Object[]> contarPorEstadoDestino();
+
+    @Query("select h.estadoOrigen.id, count(h) from HistorialEstado h where h.estadoOrigen is not null and h.estadoOrigen.id <> h.estadoDestino.id group by h.estadoOrigen.id")
+    List<Object[]> contarPorEstadoOrigenDistintoDeDestino();
 }

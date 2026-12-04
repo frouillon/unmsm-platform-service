@@ -56,7 +56,8 @@ public class DataSeeder implements ApplicationRunner {
     private String demoPassword;
 
     private record CategoriaSeed(String nombre, String area, boolean requiereUbicacion) {}
-    private record PrioridadSeed(String nombre, int slaDias, boolean diasHabiles) {}
+    private record PrioridadSeed(String nombre, int slaDias, boolean diasHabiles, int orden) {}
+    private record EstadoSeed(String codigo, String nombre, String descripcion, int orden, boolean esFinal) {}
     private record UsuarioSeed(String nombres, String rol, String area, boolean activo, String password) {
         private UsuarioSeed(String nombres, String rol, String area, boolean activo) {
             this(nombres, rol, area, activo, null);
@@ -82,17 +83,26 @@ public class DataSeeder implements ApplicationRunner {
         ).forEach(this::categoria);
 
         List.of(
-                new PrioridadSeed("Baja", 14, true),
-                new PrioridadSeed("Media", 7, true),
-                new PrioridadSeed("Alta", 3, true),
-                new PrioridadSeed("Urgente", 1, false)
+                new PrioridadSeed("Urgente", 1, false, 1),
+                new PrioridadSeed("Alta", 3, true, 2),
+                new PrioridadSeed("Media", 7, true, 3),
+                new PrioridadSeed("Baja", 14, true, 4)
         ).forEach(this::prioridad);
 
-        List<String> estados = List.of(EstadoNombre.PENDIENTE, EstadoNombre.EN_REVISION, EstadoNombre.ASIGNADO,
-                EstadoNombre.EN_PROCESO, EstadoNombre.RESUELTO, EstadoNombre.CERRADO);
-        for (int i = 0; i < estados.size(); i++) {
-            estado(estados.get(i), i + 1);
-        }
+        List.of(
+                new EstadoSeed("PENDIENTE", EstadoNombre.PENDIENTE,
+                        "Solicitud registrada a la espera de revisión inicial.", 1, false),
+                new EstadoSeed("EN_REVISION", EstadoNombre.EN_REVISION,
+                        "Solicitud en evaluación por el supervisor o administrador del área.", 2, false),
+                new EstadoSeed("ASIGNADO", EstadoNombre.ASIGNADO,
+                        "Solicitud asignada a un técnico responsable del área.", 3, false),
+                new EstadoSeed("EN_PROCESO", EstadoNombre.EN_PROCESO,
+                        "Solicitud actualmente en atención técnica.", 4, false),
+                new EstadoSeed("RESUELTO", EstadoNombre.RESUELTO,
+                        "Atención técnica concluida pendiente de cierre final.", 5, false),
+                new EstadoSeed("CERRADO", EstadoNombre.CERRADO,
+                        "Solicitud cerrada definitivamente; no admite nuevos cambios ni comentarios.", 6, true)
+        ).forEach(this::estado);
 
         corregirCorreo("kenner.tataja@unmsm.edu.pe", "Kenner Tataje");
 
@@ -140,21 +150,45 @@ public class DataSeeder implements ApplicationRunner {
 
     private void categoria(CategoriaSeed seed) {
         categoriaRepository.findByNombre(seed.nombre()).ifPresentOrElse(
-                existente -> existente.setRequiereUbicacion(seed.requiereUbicacion()),
+                existente -> {
+                    if (existente.getRequiereUbicacion() == null) {
+                        existente.setRequiereUbicacion(seed.requiereUbicacion());
+                    }
+                },
                 () -> categoriaRepository.save(Categoria.builder().nombre(seed.nombre()).area(area(seed.area()))
                         .requiereUbicacion(seed.requiereUbicacion()).build()));
     }
 
     private void prioridad(PrioridadSeed seed) {
-        if (prioridadRepository.findByNombre(seed.nombre()).isEmpty()) {
-            prioridadRepository.save(Prioridad.builder()
-                    .nombre(seed.nombre()).slaDias(seed.slaDias()).diasHabiles(seed.diasHabiles()).build());
-        }
+        prioridadRepository.findByNombre(seed.nombre()).ifPresentOrElse(
+                existente -> {
+                    if (existente.getOrden() == null) {
+                        existente.setOrden(seed.orden());
+                    }
+                    if (existente.getActivo() == null) {
+                        existente.setActivo(true);
+                    }
+                },
+                () -> prioridadRepository.save(Prioridad.builder()
+                        .nombre(seed.nombre())
+                        .slaDias(seed.slaDias())
+                        .diasHabiles(seed.diasHabiles())
+                        .orden(seed.orden())
+                        .activo(true)
+                        .build()));
     }
 
-    private void estado(String nombre, int orden) {
-        if (estadoRepository.findByNombre(nombre).isEmpty()) {
-            estadoRepository.save(Estado.builder().nombre(nombre).orden(orden).build());
+    private void estado(EstadoSeed seed) {
+        if (estadoRepository.findByNombre(seed.nombre()).isEmpty()) {
+            estadoRepository.save(Estado.builder()
+                    .codigo(seed.codigo())
+                    .nombre(seed.nombre())
+                    .descripcion(seed.descripcion())
+                    .orden(seed.orden())
+                    .esFinal(seed.esFinal())
+                    .esSistema(true)
+                    .activo(true)
+                    .build());
         }
     }
 
