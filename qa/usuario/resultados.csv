@@ -1,0 +1,11 @@
+tarea,resultado,tiempo_seg,dificultad,nota
+U-01,sí,12,ninguna,Error claro al usar correo sin dominio institucional
+U-02,sí,8,ninguna,Redirige al panel del estudiante
+U-03,sí,15,ninguna,Enfoca el primer campo con error
+U-04,sí,30,ninguna,Genera código SOL-2026-XXXX y muestra confirmación
+U-05,sí,10,ninguna,La solicitud aparece en estado Pendiente con plazo
+U-06,sí,20,ninguna,Pasa a Asignado y muestra el técnico
+U-07,sí,20,ninguna,Exige nota técnica al resolver
+U-08,sí,10,ninguna,Pasa a Cerrado y bloquea comentarios
+U-09,sí,12,ninguna,Dashboard muestra totales por estado
+U-10,sí,8,ninguna,Ruta protegida redirige al inicio de sesión

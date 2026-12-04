@@ -1,0 +1,28 @@
+{
+  "suite": "dast",
+  "tipo": "DAST",
+  "base_url": "http://localhost:8080",
+  "started_at": "2026-12-04T04:18:58-05:00",
+  "finished_at": "2026-12-04T04:20:57-05:00",
+  "cases": [
+    {
+      "id": "DAST-01",
+      "name": "Escaneo activo con OWASP ZAP",
+      "status": "PASS",
+      "detail": "444 alerts: High=0, Medium=0, Low=0, Informational=444",
+      "evidence": "qa\\resultados\\dast\\zap-alerts.json",
+      "duration_ms": 118135
+    }
+  ],
+  "notes": [
+    "OpenAPI importado: http://localhost:8080/v3/api-docs",
+    "Active scan iniciado: id=0",
+    "Active scan finalizado: 100%"
+  ],
+  "summary": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "suite": "aceptacion",
+  "tipo": "Aceptación",
+  "base_url": "http://localhost:8080",
+  "started_at": "2026-12-04T04:05:35-05:00",
+  "finished_at": "2026-12-04T04:05:37-05:00",
+  "cases": [
+    {
+      "id": "A-00",
+      "name": "Entorno de aceptación disponible",
+      "status": "PASS",
+      "detail": "API disponible",
+      "evidence": "",
+      "duration_ms": 27
+    },
+    {
+      "id": "A-01",
+      "name": "HU-01 · Inicio de sesión con credenciales válidas",
+      "status": "PASS",
+      "detail": "Credenciales válidas para los cinco usuarios de prueba",
+      "evidence": "",
+      "duration_ms": 849
+    },
+    {
+      "id": "A-02",
+      "name": "HU-01 · Credenciales inválidas y cuenta inactiva",
+      "status": "PASS",
+      "detail": "401 para credenciales inválidas y 403 para cuenta inactiva",
+      "evidence": "",
+      "duration_ms": 399
+    },
+    {
+      "id": "A-03",
+      "name": "HU-02 · Autenticación JWT obligatoria",
+      "status": "PASS",
+      "detail": "JWT válido identifica al usuario; sin token responde 401",
+      "evidence": "",
+      "duration_ms": 47
+    },
+    {
+      "id": "A-04",
+      "name": "HU-04 · Catálogos disponibles para registrar",
+      "status": "PASS",
+      "detail": "Categoría Reserva de ambientes y prioridad Media disponibles",
+      "evidence": "",
+      "duration_ms": 36
+    },
+    {
+      "id": "A-05",
+      "name": "HU-04 · Registro de solicitud con datos válidos",
+      "status": "PASS",
+      "detail": "SOL-2026-0005 registrada en estado Pendiente",
+      "evidence": "",
+      "duration_ms": 74
+    },
+    {
+      "id": "A-06",
+      "name": "HU-05 · Adjuntar y descargar evidencias",
+      "status": "PASS",
+      "detail": "Evidencia aceptacion.png descargada (68 bytes)",
+      "evidence": "",
+      "duration_ms": 63
+    },
+    {
+      "id": "A-07",
+      "name": "HU-08 · Control de acceso por propietario",
+      "status": "PASS",
+      "detail": "El segundo estudiante no accede al detalle ni a la evidencia",
+      "evidence": "",
+      "duration_ms": 46
+    },
+    {
+      "id": "A-08",
+      "name": "HU-09/HU-10 · Supervisor revisa y asigna",
+      "status": "PASS",
+      "detail": "Asignada a Pedro Salas",
+      "evidence": "",
+      "duration_ms": 145
+    },
+    {
+      "id": "A-09",
+      "name": "HU-11/HU-12 · Técnico atiende y resuelve",
+      "status": "PASS",
+      "detail": "Técnico inicia y resuelve la solicitud",
+      "evidence": "",
+      "duration_ms": 145
+    },
+    {
+      "id": "A-10",
+      "name": "HU-13 · Estudiante cierra la solicitud",
+      "status": "PASS",
+      "detail": "Estudiante cierra; 6 movimientos en historial",
+      "evidence": "",
+      "duration_ms": 54
+    },
+    {
+      "id": "A-11",
+      "name": "HU-16/RF-28 · Plazo SLA calculado",
+      "status": "PASS",
+      "detail": "Vencimiento 2026-12-15 calculado desde 2026-12-04",
+      "evidence": "",
+      "duration_ms": 0
+    },
+    {
+      "id": "A-12",
+      "name": "HU-21 · Alertas y consolidado de SLA",
+      "status": "PASS",
+      "detail": "Evaluación SLA y consolidado ejecutados ({'revisadas': 1, 'enRiesgo': 0, 'vencidas': 1, 'alertasEmitidas': 1}, {'enviados': 2})",
+      "evidence": "",
+      "duration_ms": 119
+    },
+    {
+      "id": "A-13",
+      "name": "HU-23/HU-24 · Reportes y exportación CSV",
+      "status": "PASS",
+      "detail": "Reporte JSON con 5 solicitudes y CSV exportado",
+      "evidence": "",
+      "duration_ms": 55
+    },
+    {
+      "id": "A-14",
+      "name": "RF-39/RF-40 · Dashboard por rol",
+      "status": "PASS",
+      "detail": "Dashboard disponible para los cuatro roles",
+      "evidence": "",
+      "duration_ms": 99
+    },
+    {
+      "id": "A-15",
+      "name": "RNF-14 · Autorización por rol",
+      "status": "PASS",
+      "detail": "Matriz de roles aplicada en endpoints restringidos",
+      "evidence": "",
+      "duration_ms": 31
+    }
+  ],
+  "notes": [],
+  "summary": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0
+  }
+}
