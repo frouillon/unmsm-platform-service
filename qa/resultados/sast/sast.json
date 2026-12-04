@@ -1,0 +1,50 @@
+{
+  "suite": "sast",
+  "tipo": "SAST",
+  "base_url": "C:\\Users\\kenne\\OneDrive\\Desktop\\taller web\\unmsm-platform-service",
+  "started_at": "2026-12-04T04:11:26-05:00",
+  "finished_at": "2026-12-04T04:15:40-05:00",
+  "cases": [
+    {
+      "id": "SAST-01",
+      "name": "Semgrep sobre backend y frontend",
+      "status": "PASS",
+      "detail": "0 hallazgos (170 reglas sobre 178 archivos)",
+      "evidence": "C:\\Users\\kenne\\OneDrive\\Desktop\\taller web\\unmsm-platform-service\\qa\\resultados\\sast\\semgrep.json",
+      "duration_ms": 31
+    },
+    {
+      "id": "SAST-02",
+      "name": "Trivy sobre el repositorio",
+      "status": "PASS",
+      "detail": "21 vulnerabilidades (4 críticas, 12 altas), 0 secretos, 1 misconfiguración",
+      "evidence": "C:\\Users\\kenne\\OneDrive\\Desktop\\taller web\\unmsm-platform-service\\qa\\resultados\\sast\\trivy.json",
+      "duration_ms": 45049
+    },
+    {
+      "id": "SAST-03",
+      "name": "npm audit del frontend",
+      "status": "PASS",
+      "detail": "11 vulnerabilidades: critical=1, high=1, moderate=9, low=0",
+      "evidence": "C:\\Users\\kenne\\OneDrive\\Desktop\\taller web\\unmsm-platform-service\\qa\\resultados\\sast\\npm-audit.json",
+      "duration_ms": 190477
+    },
+    {
+      "id": "SAST-04",
+      "name": "detect-secrets sobre el repositorio",
+      "status": "PASS",
+      "detail": "9 posibles secretos en 7 archivos (tras triaje: 1 default de JWT y credenciales de desarrollo)",
+      "evidence": "C:\\Users\\kenne\\OneDrive\\Desktop\\taller web\\unmsm-platform-service\\qa\\resultados\\sast\\detect-secrets.json",
+      "duration_ms": 18442
+    }
+  ],
+  "notes": [
+    "Semgrep terminó con código 2: Using `python -m semgrep` to run Semgrep is deprecated as of 1.38.0. Please simply run `semgrep` instead.\n"
+  ],
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  }
+}

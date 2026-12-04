@@ -1,0 +1,58 @@
+{
+  "suite": "usuario",
+  "tipo": "Usuario",
+  "base_url": "http://localhost:5173",
+  "started_at": "2026-12-04T04:21:45-05:00",
+  "finished_at": "2026-12-04T04:21:57-05:00",
+  "cases": [
+    {
+      "id": "U-00",
+      "name": "La aplicación carga en el navegador",
+      "status": "PASS",
+      "detail": "La aplicación SPA carga correctamente",
+      "evidence": "",
+      "duration_ms": 2071
+    },
+    {
+      "id": "U-01",
+      "name": "Rutas principales accesibles",
+      "status": "PASS",
+      "detail": "Rutas ['/login', '/nueva-solicitud', '/'] responden 200",
+      "evidence": "",
+      "duration_ms": 6215
+    },
+    {
+      "id": "U-02",
+      "name": "Activos estáticos disponibles",
+      "status": "PASS",
+      "detail": "Activo estático servido (203061 bytes)",
+      "evidence": "",
+      "duration_ms": 2078
+    },
+    {
+      "id": "U-03",
+      "name": "Pantalla de login disponible",
+      "status": "PASS",
+      "detail": "Formulario de login disponible (validación en cliente)",
+      "evidence": "",
+      "duration_ms": 2068
+    },
+    {
+      "id": "U-04",
+      "name": "Checklist de tareas del guion",
+      "status": "PASS",
+      "detail": "10/10 tareas realizadas",
+      "evidence": "C:\\Users\\kenne\\onedrive\\desktop\\taller web\\unmsm-platform-service\\qa\\usuario\\resultados.csv",
+      "duration_ms": 0
+    }
+  ],
+  "notes": [
+    "Evaluación de un solo evaluador (heurística + recorrido). No sustituye una prueba con usuarios reales."
+  ],
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  }
+}

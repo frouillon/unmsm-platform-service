@@ -22,6 +22,14 @@ _(Pendiente de agregar en esta carpeta.)_
 | Colección Postman | [`fase-3/api/postman-collection.json`](./fase-3/api/postman-collection.json) |
 | DevOps, seguridad, pruebas y evidencias | _(Pendiente de agregar.)_ |
 
+## Fase 4 — Calidad, performance, observabilidad y entrega
+
+| Entregable | Ubicación |
+|---|---|
+| Informe de pruebas (8 tipos) | [`fase-4/informe-pruebas.md`](./fase-4/informe-pruebas.md) |
+| Suite re-ejecutable de pruebas | [`../qa/README.md`](../qa/README.md) |
+| Resultados (JSON) | [`../qa/resultados/`](../qa/resultados/) |
+
 ## Documentación transversal
 
 - Registro de uso de IA: [`registro-uso-ia.md`](./registro-uso-ia.md)
