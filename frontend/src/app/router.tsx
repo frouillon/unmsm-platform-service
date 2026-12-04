@@ -18,11 +18,13 @@ import { MisSolicitudesPage } from '../pages/MisSolicitudesPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { NotificacionesPage } from '../pages/NotificacionesPage'
 import { NuevaSolicitudPage } from '../pages/NuevaSolicitudPage'
+import { PerfilPage } from '../pages/PerfilPage'
 import { PrioridadesAdminPage } from '../pages/PrioridadesAdminPage'
 import { ReportesPage } from '../pages/ReportesPage'
 import { SectionPlaceholder as Section } from '../pages/SectionPlaceholder'
 import { SolicitudesAdminPage } from '../pages/SolicitudesAdminPage'
 import { SolicitudesAreaPage } from '../pages/SolicitudesAreaPage'
+import { TecnicosPage } from '../pages/TecnicosPage'
 
 const forRole = (rol: Rol, children: RouteObject[]): RouteObject => ({
   element: <RequireAuth roles={[rol]} />,
@@ -58,10 +60,7 @@ export const router = createBrowserRouter([
             { path: '/supervisor', element: <InicioSupervisorPage /> },
             { path: '/supervisor/solicitudes', element: <SolicitudesAreaPage /> },
             { path: '/supervisor/solicitudes/:codigo', element: <DetalleSolicitudPage /> },
-            {
-              path: '/supervisor/tecnicos',
-              element: <Section title="Técnicos" subtitle="Carga de trabajo del equipo de atención." icon="users" />,
-            },
+            { path: '/supervisor/tecnicos', element: <TecnicosPage /> },
             { path: '/supervisor/reportes', element: <ReportesPage /> },
           ]),
           forRole('ADMINISTRADOR', [
@@ -98,10 +97,7 @@ export const router = createBrowserRouter([
             },
           ]),
           { path: '/notificaciones', element: <NotificacionesPage /> },
-          {
-            path: '/perfil',
-            element: <Section title="Perfil" subtitle="Tu cuenta institucional en San Marcos Servicios." icon="user" />,
-          },
+          { path: '/perfil', element: <PerfilPage /> },
         ],
       },
     ],

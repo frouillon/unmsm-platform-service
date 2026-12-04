@@ -50,7 +50,9 @@ class DashboardControllerTest {
         mvc.perform(get("/api/dashboard").header("Authorization", andrea))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.porcentajeResolucion").exists())
                 .andExpect(jsonPath("$.porEstado[?(@.nombre == 'Asignado')].cantidad").isNotEmpty())
+                .andExpect(jsonPath("$.porCategoria").isArray())
                 .andExpect(jsonPath("$.porPrioridad").isArray())
                 .andExpect(jsonPath("$.porArea").isArray());
 
