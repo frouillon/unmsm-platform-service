@@ -115,7 +115,7 @@ export function NuevaSolicitudPage() {
   }
 
   const reiniciar = () => {
-    const media = catalogos?.prioridades.find((p) => p.nombre === 'Media')
+    const media = catalogos?.prioridades.find((p) => p.nombre === 'Media') ?? catalogos?.prioridades[0]
     setDatos({ ...VACIA, prioridadId: media?.id ?? null })
     setArchivos([])
     setErrores({})

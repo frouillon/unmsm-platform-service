@@ -247,7 +247,7 @@ class SolicitudControllerTest {
                 .andExpect(jsonPath("$[?(@.requiereUbicacion == true)]").isEmpty());
         mvc.perform(get("/api/catalogos/prioridades").header("Authorization", token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].nombre").value(contains("Baja", "Media", "Alta", "Urgente")));
+                .andExpect(jsonPath("$[*].nombre").value(contains("Urgente", "Alta", "Media", "Baja")));
     }
 
     @Test

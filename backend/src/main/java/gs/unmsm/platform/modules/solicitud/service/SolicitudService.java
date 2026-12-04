@@ -28,7 +28,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -52,11 +54,15 @@ public class SolicitudService {
                 .filter(u -> Boolean.TRUE.equals(u.getActivo()))
                 .orElseThrow(() -> new UnauthorizedException("Tu sesión ya no es válida. Inicia sesión nuevamente."));
 
-        Categoria categoria = categorias.findById(request.categoriaId())
-                .filter(c -> Boolean.TRUE.equals(c.getActivo()))
+        Categoria categoria = categorias.findConAreaById(request.categoriaId())
+                .filter(c -> Boolean.TRUE.equals(c.getActivo())
+                        && c.getArea() != null
+                        && Boolean.TRUE.equals(c.getArea().getActivo()))
                 .orElseThrow(() -> new FieldValidationException("categoriaId", "La categoría seleccionada no está disponible."));
+        validarUbicacion(categoria, request);
         Prioridad prioridad = prioridades.findById(request.prioridadId())
-                .orElseThrow(() -> new FieldValidationException("prioridadId", "La prioridad seleccionada no existe."));
+                .filter(p -> Boolean.TRUE.equals(p.getActivo()))
+                .orElseThrow(() -> new FieldValidationException("prioridadId", "La prioridad seleccionada no está disponible."));
         List<EvidenciaStorage.ArchivoValidado> adjuntos = storage.validar(archivos);
 
         Estado pendiente = estados.findByNombre(EstadoNombre.PENDIENTE)
@@ -102,5 +108,24 @@ public class SolicitudService {
         return new SolicitudRegistradaResponse(solicitud.getId(), solicitud.getCodigo(), solicitud.getAsunto(),
                 categoria.getNombre(), categoria.getArea().getNombre(), prioridad.getNombre(), pendiente.getNombre(),
                 solicitud.getFechaCreacion(), solicitud.getFechaVencimiento(), guardadas.size());
+    }
+
+    private static void validarUbicacion(Categoria categoria, RegistrarSolicitudRequest request) {
+        if (!categoria.exigeUbicacion()) {
+            return;
+        }
+        Map<String, String> errores = new LinkedHashMap<>();
+        if (request.pabellon() == null || request.pabellon().isBlank()) {
+            errores.put("pabellon", "Indica el pabellón.");
+        }
+        if (request.nivel() == null || request.nivel().isBlank()) {
+            errores.put("nivel", "Indica el piso o nivel.");
+        }
+        if (request.ambiente() == null || request.ambiente().isBlank()) {
+            errores.put("ambiente", "Indica el aula o ambiente.");
+        }
+        if (!errores.isEmpty()) {
+            throw new FieldValidationException("La categoría seleccionada requiere indicar la ubicación.", errores);
+        }
     }
 }

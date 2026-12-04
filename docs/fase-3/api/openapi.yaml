@@ -20,13 +20,416 @@ servers:
 security:
 - bearerAuth: []
 tags:
+- name: Administración · Catálogos
+  description: "Gestión administrativa de áreas responsables, categorías, prioridades\
+    \ y estados."
+- name: Notificaciones
+  description: Avisos in-app sobre solicitudes.
 - name: Solicitudes
   description: "Registro, consulta, evidencias y flujo de estados de las solicitudes."
+- name: Alertas de SLA
+  description: Procesos programados de vencimiento y consolidado diario.
+- name: Catálogos
+  description: "Categorías, prioridades y estados disponibles para registrar y consultar\
+    \ solicitudes."
+- name: Reportes
+  description: "Reportes de solicitudes con filtros temporales, exportables a CSV."
 - name: Autenticación
   description: Inicio de sesión y datos del usuario autenticado.
-- name: Catálogos
-  description: Categorías y prioridades disponibles para registrar solicitudes.
+- name: Dashboard
+  description: Indicadores agregados según el rol del usuario.
 paths:
+  /api/admin/prioridades/{id}:
+    get:
+      tags:
+      - Administración · Catálogos
+      summary: Obtener detalle de una prioridad
+      description: "Solo **ADMINISTRADOR**. Devuelve los datos de SLA, estado y conteo\
+        \ de solicitudes de una prioridad."
+      operationId: obtener
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la prioridad.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Detalle de la prioridad.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrioridadAdminResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+      - Administración · Catálogos
+      summary: Actualizar una prioridad y su SLA
+      description: "Solo **ADMINISTRADOR**. Actualiza nombre, plazo SLA, tipo de dí\
+        as, orden y estado activo. Los cambios de SLA solo aplican a nuevas solicitudes;\
+        \ impide dejar el sistema sin prioridades activas."
+      operationId: actualizar
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la prioridad.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarPrioridadRequest"
+        required: true
+      responses:
+        "200":
+          description: Prioridad actualizada.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrioridadAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+      - Administración · Catálogos
+      summary: Eliminar una prioridad
+      description: Solo **ADMINISTRADOR**. Elimina físicamente la prioridad solo si
+        no tiene solicitudes asociadas y no es la última prioridad activa del sistema;
+        en caso contrario responde 409 Conflict.
+      operationId: eliminar
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la prioridad.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 5
+      responses:
+        "204":
+          description: Prioridad eliminada.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/estados/{id}:
+    get:
+      tags:
+      - Administración · Catálogos
+      summary: Obtener detalle de un estado
+      description: "Solo **ADMINISTRADOR**. Devuelve los metadatos, banderas de protecció\
+        n y conteos de uso de un estado."
+      operationId: obtener_1
+      parameters:
+      - name: id
+        in: path
+        description: Identificador del estado.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Detalle del estado.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EstadoAdminResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+      - Administración · Catálogos
+      summary: Actualizar un estado
+      description: Solo **ADMINISTRADOR**. En los 6 estados base del ciclo de vida
+        (`esSistema = true`) solo permite modificar la descripción y responde 409
+        Conflict ante cambios en atributos protegidos; en estados personalizados permite
+        editar todos sus campos.
+      operationId: actualizar_1
+      parameters:
+      - name: id
+        in: path
+        description: Identificador del estado.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarEstadoRequest"
+        required: true
+      responses:
+        "200":
+          description: Estado actualizado.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EstadoAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+      - Administración · Catálogos
+      summary: Eliminar un estado personalizado
+      description: Solo **ADMINISTRADOR**. Elimina físicamente un estado personalizado
+        solo si no es del sistema ni tiene solicitudes o movimientos de historial
+        asociados; en caso contrario responde 409 Conflict.
+      operationId: eliminar_1
+      parameters:
+      - name: id
+        in: path
+        description: Identificador del estado.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 7
+      responses:
+        "204":
+          description: Estado eliminado.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/categorias/{id}:
+    get:
+      tags:
+      - Administración · Catálogos
+      summary: Obtener detalle de una categoría
+      description: Solo **ADMINISTRADOR**. Devuelve los datos administrativos y conteo
+        de solicitudes de una categoría.
+      operationId: obtener_2
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la categoría.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 3
+      responses:
+        "200":
+          description: Detalle de la categoría.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoriaAdminResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+      - Administración · Catálogos
+      summary: Actualizar una categoría
+      description: "Solo **ADMINISTRADOR**. Actualiza nombre, descripción, área responsable\
+        \ activa, exigencia de ubicación y estado activo de la categoría."
+      operationId: actualizar_2
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la categoría.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarCategoriaRequest"
+        required: true
+      responses:
+        "200":
+          description: Categoría actualizada.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoriaAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+      - Administración · Catálogos
+      summary: Eliminar una categoría
+      description: Solo **ADMINISTRADOR**. Elimina físicamente la categoría solo si
+        no tiene solicitudes asociadas; en caso contrario responde 409 Conflict recomendando
+        desactivarla.
+      operationId: eliminar_2
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la categoría.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 10
+      responses:
+        "204":
+          description: Categoría eliminada.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/areas/{id}:
+    get:
+      tags:
+      - Administración · Catálogos
+      summary: Obtener detalle de un área responsable
+      description: Solo **ADMINISTRADOR**. Devuelve los datos y conteos asociados
+        de un área específica.
+      operationId: obtener_3
+      parameters:
+      - name: id
+        in: path
+        description: Identificador del área.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Detalle del área responsable.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AreaAdminResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+      - Administración · Catálogos
+      summary: Actualizar un área responsable
+      description: "Solo **ADMINISTRADOR**. Actualiza nombre, descripción y opcionalmente\
+        \ el estado activo del área."
+      operationId: actualizar_3
+      parameters:
+      - name: id
+        in: path
+        description: Identificador del área.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarAreaRequest"
+        required: true
+      responses:
+        "200":
+          description: Área actualizada.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AreaAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+      - Administración · Catálogos
+      summary: Eliminar un área responsable
+      description: "Solo **ADMINISTRADOR**. Elimina físicamente el área solo si no\
+        \ tiene categorías, usuarios ni solicitudes asociadas; en caso contrario responde\
+        \ 409 Conflict recomendando desactivarla."
+      operationId: eliminar_3
+      parameters:
+      - name: id
+        in: path
+        description: Identificador del área.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 10
+      responses:
+        "204":
+          description: Área eliminada.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /api/solicitudes:
     post:
       tags:
@@ -80,11 +483,11 @@ paths:
 
         | Rol | Transición permitida |
         |---|---|
-        | SUPERVISOR / ADMINISTRADOR | Pendiente → En revisión → Asignado (requiere `tecnicoId`) |
-        | TECNICO | Asignado → En proceso → Resuelto |
+        | SUPERVISOR / ADMINISTRADOR | Pendiente → En revisión → Asignado (requiere `tecnicoId`); En proceso → Resuelto (requiere nota); Resuelto → Cerrado |
+        | TECNICO | Asignado → En proceso → Resuelto (requiere nota) |
         | ESTUDIANTE | Resuelto → Cerrado |
 
-        La nota es opcional y queda registrada en el historial.
+        Al pasar a **Resuelto** la nota técnica es obligatoria. En los demás pasos es opcional.
       operationId: avanzar
       parameters:
       - name: codigo
@@ -117,6 +520,91 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /api/solicitudes/{codigo}/comentarios:
+    post:
+      tags:
+      - Solicitudes
+      summary: Publicar un comentario
+      description: "Cualquier usuario con acceso a la solicitud puede comentar, excepto\
+        \ si ya está **Cerrada**. Devuelve el detalle actualizado."
+      operationId: comentar
+      parameters:
+      - name: codigo
+        in: path
+        description: Código único de la solicitud.
+        required: true
+        schema:
+          type: string
+        example: SOL-2026-0001
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrearComentarioRequest"
+        required: true
+      responses:
+        "200":
+          description: Comentario publicado; devuelve el detalle completo.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SolicitudDetalleResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/notificaciones/{id}/leer:
+    post:
+      tags:
+      - Notificaciones
+      summary: Marcar una notificación como leída
+      operationId: leer
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la notificación.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Notificación marcada.
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: boolean
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/notificaciones/leer-todas:
+    post:
+      tags:
+      - Notificaciones
+      summary: Marcar todas como leídas
+      operationId: leerTodas
+      responses:
+        "200":
+          description: Cantidad de notificaciones actualizadas.
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: int32
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /api/auth/login:
     post:
       tags:
@@ -146,14 +634,434 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
       security: []
+  /api/admin/sla/evaluar:
+    post:
+      tags:
+      - Alertas de SLA
+      summary: Evaluar plazos ahora
+      description: Solo **ADMINISTRADOR**. Ejecuta de inmediato la revisión de solicitudes
+        en riesgo o vencidas que normalmente corre cada 15 minutos. No repite avisos
+        ya enviados.
+      operationId: evaluar
+      responses:
+        "200":
+          description: Resumen de la evaluación.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResultadoEvaluacionSla"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/admin/sla/consolidado:
+    post:
+      tags:
+      - Alertas de SLA
+      summary: Enviar el consolidado diario ahora
+      description: Solo **ADMINISTRADOR**. Envía el resumen del área a cada supervisor
+        que aún no lo recibió hoy.
+      operationId: consolidado
+      responses:
+        "200":
+          description: Cantidad de supervisores avisados.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResultadoConsolidado"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/admin/prioridades:
+    get:
+      tags:
+      - Administración · Catálogos
+      summary: Listar prioridades (administración)
+      description: "Solo **ADMINISTRADOR**. Devuelve todas las prioridades (activas\
+        \ e inactivas), ordenadas por nivel/orden, junto con su SLA y conteo de solicitudes\
+        \ asociadas."
+      operationId: listar
+      responses:
+        "200":
+          description: Listado completo de prioridades.
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrioridadAdminResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+      - Administración · Catálogos
+      summary: Crear una prioridad con SLA
+      description: Solo **ADMINISTRADOR**. Registra una nueva prioridad con nombre
+        único (insensible a mayúsculas/minúsculas) y plazo SLA entre 1 y 365 días.
+      operationId: crear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarPrioridadRequest"
+        required: true
+      responses:
+        "201":
+          description: Prioridad creada; incluye cabecera Location.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrioridadAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/estados:
+    get:
+      tags:
+      - Administración · Catálogos
+      summary: Listar estados (administración)
+      description: "Solo **ADMINISTRADOR**. Devuelve todos los estados del catálogo\
+        \ (activos e inactivos), ordenados por orden de presentación, junto con sus\
+        \ conteos de solicitudes e historial."
+      operationId: listar_1
+      responses:
+        "200":
+          description: Listado completo de estados.
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EstadoAdminResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+      - Administración · Catálogos
+      summary: Crear un estado personalizado
+      description: Solo **ADMINISTRADOR**. Registra un nuevo estado personalizado
+        (`esSistema = false`) con código único en `UPPER_SNAKE_CASE` y nombre único
+        (insensibles a mayúsculas).
+      operationId: crear_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarEstadoRequest"
+        required: true
+      responses:
+        "201":
+          description: Estado creado; incluye cabecera Location.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EstadoAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/categorias:
+    get:
+      tags:
+      - Administración · Catálogos
+      summary: Listar categorías (administración)
+      description: "Solo **ADMINISTRADOR**. Devuelve todas las categorías (activas\
+        \ e inactivas), ordenadas alfabéticamente, con su área responsable, bandera\
+        \ de ubicación y conteo de solicitudes. Soporta filtros opcionales por `areaId`\
+        \ y `activo`."
+      operationId: listar_2
+      parameters:
+      - name: areaId
+        in: query
+        description: Filtra por identificador del área responsable.
+        required: false
+        schema:
+          type: integer
+          format: int64
+        example: 3
+      - name: activo
+        in: query
+        description: Filtra por estado activo (true/false).
+        required: false
+        schema:
+          type: boolean
+        example: true
+      responses:
+        "200":
+          description: Listado de categorías.
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoriaAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+      - Administración · Catálogos
+      summary: Crear una categoría
+      description: Solo **ADMINISTRADOR**. Registra una nueva categoría vinculada
+        a un área responsable activa y con nombre único (insensible a mayúsculas/minúsculas
+        y espacios en los extremos).
+      operationId: crear_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarCategoriaRequest"
+        required: true
+      responses:
+        "201":
+          description: Categoría creada; incluye cabecera Location.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoriaAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/areas:
+    get:
+      tags:
+      - Administración · Catálogos
+      summary: Listar áreas responsables (administración)
+      description: "Solo **ADMINISTRADOR**. Devuelve todas las áreas (activas e inactivas),\
+        \ ordenadas alfabéticamente, junto con el conteo de categorías, usuarios y\
+        \ solicitudes asociadas."
+      operationId: listar_3
+      responses:
+        "200":
+          description: Listado completo de áreas responsables.
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AreaAdminResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+      - Administración · Catálogos
+      summary: Crear un área responsable
+      description: Solo **ADMINISTRADOR**. Registra una nueva área responsable con
+        nombre único (insensible a mayúsculas/minúsculas y espacios en los extremos).
+      operationId: crear_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuardarAreaRequest"
+        required: true
+      responses:
+        "201":
+          description: Área creada; incluye cabecera Location.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AreaAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/prioridades/{id}/estado:
+    patch:
+      tags:
+      - Administración · Catálogos
+      summary: Activar o desactivar una prioridad
+      description: Solo **ADMINISTRADOR**. Cambia el estado lógico `activo` de la
+        prioridad. Responde 409 Conflict si se intenta desactivar la última prioridad
+        activa del sistema.
+      operationId: cambiarEstado
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la prioridad.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambiarEstadoPrioridadRequest"
+        required: true
+      responses:
+        "200":
+          description: Estado de la prioridad actualizado.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrioridadAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/estados/{id}/estado:
+    patch:
+      tags:
+      - Administración · Catálogos
+      summary: Activar o desactivar un estado personalizado
+      description: Solo **ADMINISTRADOR**. Cambia la disponibilidad `activo` de un
+        estado personalizado. Responde 409 Conflict si se intenta modificar un estado
+        base del ciclo de vida (`esSistema = true`).
+      operationId: cambiarEstado_1
+      parameters:
+      - name: id
+        in: path
+        description: Identificador del estado.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 7
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambiarEstadoCatalogoRequest"
+        required: true
+      responses:
+        "200":
+          description: Disponibilidad del estado actualizada.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EstadoAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/admin/categorias/{id}/estado:
+    patch:
+      tags:
+      - Administración · Catálogos
+      summary: Activar o desactivar una categoría
+      description: Solo **ADMINISTRADOR**. Cambia el estado lógico `activo` de la
+        categoría sin afectar solicitudes previas.
+      operationId: cambiarEstado_2
+      parameters:
+      - name: id
+        in: path
+        description: Identificador de la categoría.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambiarEstadoCategoriaRequest"
+        required: true
+      responses:
+        "200":
+          description: Estado de la categoría actualizado.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoriaAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/admin/areas/{id}/estado:
+    patch:
+      tags:
+      - Administración · Catálogos
+      summary: Activar o desactivar un área responsable
+      description: Solo **ADMINISTRADOR**. Cambia el estado lógico `activo` del área
+        sin eliminar su historial.
+      operationId: cambiarEstado_3
+      parameters:
+      - name: id
+        in: path
+        description: Identificador del área.
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambiarEstadoAreaRequest"
+        required: true
+      responses:
+        "200":
+          description: Estado del área actualizado.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AreaAdminResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/solicitudes/{codigo}:
     get:
       tags:
       - Solicitudes
       summary: Obtener el detalle de una solicitud
-      description: "Devuelve la solicitud con sus evidencias, historial y la siguiente\
-        \ acción disponible. El acceso depende del rol: estudiante (propia), técnico\
-        \ (asignada), supervisor (su área) y administrador (todas)."
+      description: "Devuelve la solicitud con evidencias, comentarios, historial y\
+        \ la siguiente acción disponible. El acceso depende del rol: estudiante (propia),\
+        \ técnico (asignada), supervisor (su área) y administrador (todas)."
       operationId: detalle
       parameters:
       - name: codigo
@@ -349,23 +1257,209 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /api/reportes/solicitudes:
+    get:
+      tags:
+      - Reportes
+      summary: Reporte de solicitudes
+      description: |
+        **SUPERVISOR** (solo su área) o **ADMINISTRADOR** (todas, o una con `areaId`).
+        Incluye las solicitudes registradas entre `desde` y `hasta` (ambos inclusive, máximo un año;
+        por defecto los últimos 30 días), con cumplimiento de SLA, MTTR y matriz de carga técnica.
+      operationId: reporte
+      parameters:
+      - name: desde
+        in: query
+        description: "Fecha inicial (inclusive), formato AAAA-MM-DD."
+        required: false
+        schema:
+          type: string
+          format: date
+        example: 2026-11-01
+      - name: hasta
+        in: query
+        description: "Fecha final (inclusive), formato AAAA-MM-DD."
+        required: false
+        schema:
+          type: string
+          format: date
+        example: 2026-11-30
+      - name: areaId
+        in: query
+        description: "Solo administrador: limita el reporte a un área."
+        required: false
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: Reporte generado.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReporteSolicitudesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/reportes/solicitudes/csv:
+    get:
+      tags:
+      - Reportes
+      summary: Exportar el reporte a CSV
+      description: Mismos filtros y permisos que el reporte en JSON.
+      operationId: csv
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: areaId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Archivo CSV (UTF-8 con BOM).
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/reportes/areas:
+    get:
+      tags:
+      - Reportes
+      summary: Áreas disponibles para el filtro
+      description: "El supervisor recibe solo su área; el administrador, todas las\
+        \ activas."
+      operationId: areas
+      responses:
+        "200":
+          description: Áreas.
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AreaOpcion"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/notificaciones:
+    get:
+      tags:
+      - Notificaciones
+      summary: Listar mis notificaciones
+      description: "Devuelve los avisos del usuario autenticado, más recientes primero."
+      operationId: listar_4
+      responses:
+        "200":
+          description: Listado de notificaciones.
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NotificacionResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/notificaciones/no-leidas:
+    get:
+      tags:
+      - Notificaciones
+      summary: Contar no leídas
+      description: Cantidad de notificaciones sin leer del usuario.
+      operationId: noLeidas
+      responses:
+        "200":
+          description: Conteo de no leídas.
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: int64
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/dashboard:
+    get:
+      tags:
+      - Dashboard
+      summary: Indicadores del alcance actual
+      description: "Devuelve totales y distribuciones por estado, área y prioridad.\
+        \ El alcance es: propias (estudiante), asignadas (técnico), del área (supervisor)\
+        \ o todas (administrador)."
+      operationId: indicadores
+      responses:
+        "200":
+          description: Indicadores del alcance.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DashboardResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /api/catalogos/prioridades:
     get:
       tags:
       - Catálogos
-      summary: Listar prioridades
-      description: Devuelve las prioridades con su SLA en días y si el plazo se cuenta
-        en días hábiles. Requiere autenticación.
+      summary: Listar prioridades activas
+      description: "Devuelve las prioridades activas ordenadas por nivel de prioridad/orden,\
+        \ con su SLA en días y si el plazo se cuenta en días hábiles. Requiere autenticació\
+        n."
       operationId: prioridades
       responses:
         "200":
-          description: Listado de prioridades.
+          description: Listado de prioridades activas.
           content:
             '*/*':
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/PrioridadResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/catalogos/estados:
+    get:
+      tags:
+      - Catálogos
+      summary: Listar estados activos
+      description: Devuelve los estados activos ordenados ascendentemente por orden
+        de presentación. Requiere autenticación.
+      operationId: estados
+      responses:
+        "200":
+          description: Listado de estados activos.
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EstadoResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
   /api/catalogos/categorias:
@@ -439,6 +1533,348 @@ components:
           description: "Errores por campo, cuando corresponde."
           example:
             asunto: Escribe el asunto de la solicitud.
+    GuardarPrioridadRequest:
+      type: object
+      description: Datos para crear o actualizar una prioridad y su plazo SLA.
+      properties:
+        nombre:
+          type: string
+          description: Nombre único de la prioridad.
+          example: Crítica
+          maxLength: 50
+          minLength: 0
+        slaDias:
+          type: integer
+          format: int32
+          description: Plazo máximo de atención en días (entre 1 y 365).
+          example: 2
+          maximum: 365
+          minimum: 1
+        diasHabiles:
+          type: boolean
+          description: Indica si el plazo se cuenta en días hábiles (true) o calendario
+            (false).
+          example: true
+        orden:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: "Orden/nivel de prioridad (1 = mayor urgencia). En creació\
+            n, si se omite se asigna al final; en actualización, si es null se conserva\
+            \ el valor actual."
+          example: 1
+          maximum: 999
+          minimum: 1
+        activo:
+          type:
+          - boolean
+          - "null"
+          description: "Estado activo de la prioridad. En creación toma true por defecto;\
+            \ en actualización, si es null se conserva el estado actual."
+          example: true
+      required:
+      - diasHabiles
+      - nombre
+      - slaDias
+    PrioridadAdminResponse:
+      type: object
+      description: Detalle administrativo de una prioridad con su configuración de
+        SLA.
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único de la prioridad.
+          example: 1
+        nombre:
+          type: string
+          description: Nombre único de la prioridad.
+          example: Urgente
+        slaDias:
+          type: integer
+          format: int32
+          description: Plazo máximo de atención en días.
+          example: 1
+        diasHabiles:
+          type: boolean
+          description: Indica si el plazo se calcula en días hábiles (true) o calendario
+            (false).
+          example: false
+        orden:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Nivel de ordenamiento de la prioridad (1 = mayor urgencia).
+          example: 1
+        activo:
+          type: boolean
+          description: Indica si la prioridad está activa para nuevas solicitudes.
+          example: true
+        solicitudesCount:
+          type: integer
+          format: int64
+          description: Cantidad de solicitudes registradas con esta prioridad.
+          example: 5
+    GuardarEstadoRequest:
+      type: object
+      description: Datos para crear o actualizar un estado en el catálogo administrativo.
+      properties:
+        codigo:
+          type: string
+          description: Código único en formato UPPER_SNAKE_CASE.
+          example: EN_ESPERA
+          maxLength: 50
+          minLength: 0
+          pattern: "^[A-Z0-9]+(?:_[A-Z0-9]+)*$"
+        nombre:
+          type: string
+          description: Nombre único del estado.
+          example: En espera de repuesto
+          maxLength: 50
+          minLength: 0
+        descripcion:
+          type:
+          - string
+          - "null"
+          description: Descripción opcional del estado.
+          example: La solicitud aguarda insumos externos para continuar.
+          maxLength: 255
+          minLength: 0
+        orden:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Orden de presentación (1 a 999). Si se omite en creación se
+            asigna el siguiente disponible; si se omite en actualización conserva
+            el actual.
+          example: 7
+          maximum: 999
+          minimum: 1
+        esFinal:
+          type:
+          - boolean
+          - "null"
+          description: Indica si el estado marca el cierre final del ciclo de vida.
+            En creación toma false por defecto.
+          example: false
+        activo:
+          type:
+          - boolean
+          - "null"
+          description: "Disponibilidad del estado en el catálogo. En creación toma\
+            \ true por defecto; en actualización, si es null se conserva el valor\
+            \ actual."
+          example: true
+      required:
+      - codigo
+      - nombre
+    EstadoAdminResponse:
+      type: object
+      description: Detalle administrativo de un estado de solicitud.
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único del estado.
+          example: 1
+        codigo:
+          type: string
+          description: Código único del estado en formato UPPER_SNAKE_CASE.
+          example: PENDIENTE
+        nombre:
+          type: string
+          description: Nombre único del estado.
+          example: Pendiente
+        descripcion:
+          type:
+          - string
+          - "null"
+          description: Descripción opcional del estado.
+          example: Solicitud registrada a la espera de revisión inicial.
+        orden:
+          type: integer
+          format: int32
+          description: Orden de presentación del estado.
+          example: 1
+        esFinal:
+          type: boolean
+          description: Indica si es un estado final del ciclo de vida.
+          example: false
+        esSistema:
+          type: boolean
+          description: Indica si pertenece a los 6 estados base protegidos del sistema.
+          example: true
+        activo:
+          type: boolean
+          description: Indica si el estado se encuentra activo en el catálogo.
+          example: true
+        solicitudesCount:
+          type: integer
+          format: int64
+          description: Cantidad de solicitudes que actualmente tienen este estado.
+          example: 4
+        historialCount:
+          type: integer
+          format: int64
+          description: Cantidad de movimientos en el historial de estados que referencian
+            este estado.
+          example: 9
+    GuardarCategoriaRequest:
+      type: object
+      description: Datos para crear o actualizar una categoría de servicio.
+      properties:
+        nombre:
+          type: string
+          description: Nombre único de la categoría.
+          example: Conectividad y redes
+          maxLength: 100
+          minLength: 0
+        descripcion:
+          type:
+          - string
+          - "null"
+          description: Descripción opcional de la categoría.
+          example: "Problemas de acceso a Wi-Fi, cableado de red y puntos de acceso."
+          maxLength: 255
+          minLength: 0
+        areaId:
+          type: integer
+          format: int64
+          description: Identificador del área responsable activa a la que pertenece
+            la categoría.
+          example: 3
+        requiereUbicacion:
+          type:
+          - boolean
+          - "null"
+          description: "Indica si la categoría exige ubicación (pabellón, nivel y\
+            \ ambiente). En creación toma false por defecto; en actualización, si\
+            \ es null se conserva el valor actual."
+          example: true
+        activo:
+          type:
+          - boolean
+          - "null"
+          description: "Estado activo de la categoría. En creación toma true por defecto;\
+            \ en actualización, si es null se conserva el estado actual."
+          example: true
+      required:
+      - areaId
+      - nombre
+    CategoriaAdminResponse:
+      type: object
+      description: Detalle administrativo de una categoría de servicio.
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único de la categoría.
+          example: 3
+        nombre:
+          type: string
+          description: Nombre único de la categoría.
+          example: Soporte informático
+        descripcion:
+          type:
+          - string
+          - "null"
+          description: Descripción opcional del alcance de la categoría.
+          example: "Incidencias de cómputo, red, proyectores y software institucional."
+        areaId:
+          type: integer
+          format: int64
+          description: Identificador del área responsable asociada.
+          example: 3
+        areaNombre:
+          type: string
+          description: Nombre del área responsable asociada.
+          example: Tecnologías de la información
+        areaActiva:
+          type: boolean
+          description: Indica si el área responsable asociada está activa.
+          example: true
+        requiereUbicacion:
+          type: boolean
+          description: "Indica si las solicitudes de esta categoría exigen pabelló\
+            n, nivel y ambiente."
+          example: false
+        activo:
+          type: boolean
+          description: Indica si la categoría está activa para nuevas solicitudes.
+          example: true
+        solicitudesCount:
+          type: integer
+          format: int64
+          description: Cantidad de solicitudes registradas bajo esta categoría.
+          example: 8
+    GuardarAreaRequest:
+      type: object
+      description: Datos para crear o actualizar un área responsable.
+      properties:
+        nombre:
+          type: string
+          description: Nombre único del área responsable.
+          example: Bienestar universitario
+          maxLength: 100
+          minLength: 0
+        descripcion:
+          type:
+          - string
+          - "null"
+          description: Descripción opcional del área.
+          example: "Atención de servicios estudiantiles, comedor y tópico."
+          maxLength: 255
+          minLength: 0
+        activo:
+          type:
+          - boolean
+          - "null"
+          description: "Estado activo del área. En creación toma true por defecto;\
+            \ en actualización, si es null se conserva el estado actual."
+          example: true
+      required:
+      - nombre
+    AreaAdminResponse:
+      type: object
+      description: Detalle administrativo de un área responsable.
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único del área.
+          example: 1
+        nombre:
+          type: string
+          description: Nombre único del área responsable.
+          example: Tecnologías de la información
+        descripcion:
+          type:
+          - string
+          - "null"
+          description: Descripción opcional de las responsabilidades del área.
+          example: "Soporte de redes, laboratorios y sistemas institucionales."
+        activo:
+          type: boolean
+          description: Indica si el área está activa para asignación y operación.
+          example: true
+        categoriasCount:
+          type: integer
+          format: int64
+          description: Cantidad de categorías vinculadas al área.
+          example: 1
+        usuariosCount:
+          type: integer
+          format: int64
+          description: Cantidad de usuarios asignados al área.
+          example: 3
+        solicitudesCount:
+          type: integer
+          format: int64
+          description: Cantidad de solicitudes registradas bajo el área.
+          example: 12
     RegistrarSolicitudRequest:
       type: object
       description: Datos para registrar una solicitud. Se envía como la parte `solicitud`
@@ -579,6 +2015,36 @@ components:
           type: boolean
           description: Indica si la transición exige elegir un técnico.
           example: false
+        requiereNota:
+          type: boolean
+          description: Indica si la transición exige una nota técnica.
+          example: false
+    ComentarioResponse:
+      type: object
+      description: Comentario publicado en la solicitud.
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador del comentario.
+          example: 1
+        autor:
+          type: string
+          description: Nombre del autor.
+          example: Andrea Mendoza
+        rol:
+          type: string
+          description: Rol del autor.
+          example: ESTUDIANTE
+        contenido:
+          type: string
+          description: Texto del comentario.
+          example: ¿Ya revisaron el proyector?
+        fecha:
+          type: string
+          format: date-time
+          description: Fecha de publicación.
+          example: 2026-11-14T10:15:00
     EvidenciaResponse:
       type: object
       description: Evidencia adjunta a la solicitud.
@@ -632,8 +2098,8 @@ components:
           example: 2026-11-14T10:00:00
     SolicitudDetalleResponse:
       type: object
-      description: "Detalle completo de una solicitud, con evidencias, historial y\
-        \ siguiente acción."
+      description: "Detalle completo de una solicitud, con evidencias, comentarios,\
+        \ historial y siguiente acción."
       properties:
         id:
           type: integer
@@ -708,10 +2174,27 @@ components:
           description: Historial de cambios de estado.
           items:
             $ref: "#/components/schemas/MovimientoResponse"
+        comentarios:
+          type: array
+          description: "Comentarios de la solicitud, del más antiguo al más reciente."
+          items:
+            $ref: "#/components/schemas/ComentarioResponse"
         accion:
           $ref: "#/components/schemas/AccionResponse"
           description: Siguiente acción que puede ejecutar el usuario; null si no
             le corresponde moverla.
+    CrearComentarioRequest:
+      type: object
+      description: Texto de un comentario sobre la solicitud.
+      properties:
+        contenido:
+          type: string
+          description: Contenido del comentario.
+          example: ¿Ya revisaron el proyector del aula 204?
+          maxLength: 2000
+          minLength: 0
+      required:
+      - contenido
     LoginRequest:
       type: object
       description: Credenciales para iniciar sesión.
@@ -787,6 +2270,83 @@ components:
           type: string
           description: Nombre del área responsable; null si el rol no tiene área.
           example: Tecnologías de la información
+    ResultadoEvaluacionSla:
+      type: object
+      description: Resultado de una pasada del proceso de alertas de SLA.
+      properties:
+        revisadas:
+          type: integer
+          format: int32
+          description: Solicitudes abiertas revisadas (en riesgo o vencidas).
+          example: 5
+        enRiesgo:
+          type: integer
+          format: int32
+          description: Solicitudes a las que les queda menos del umbral para vencer.
+          example: 3
+        vencidas:
+          type: integer
+          format: int32
+          description: Solicitudes abiertas con el plazo ya vencido.
+          example: 2
+        alertasEmitidas:
+          type: integer
+          format: int32
+          description: Notificaciones nuevas creadas en esta pasada (no se repiten).
+          example: 4
+    ResultadoConsolidado:
+      type: object
+      description: Resultado del envío del consolidado diario.
+      properties:
+        enviados:
+          type: integer
+          format: int32
+          description: Supervisores que recibieron el resumen en esta ejecución.
+          example: 2
+    CambiarEstadoPrioridadRequest:
+      type: object
+      description: Solicitud para activar o desactivar una prioridad.
+      properties:
+        activo:
+          type: boolean
+          description: "Nuevo estado de la prioridad (true para activar, false para\
+            \ desactivar)."
+          example: false
+      required:
+      - activo
+    CambiarEstadoCatalogoRequest:
+      type: object
+      description: Solicitud para activar o desactivar un estado personalizado del
+        catálogo.
+      properties:
+        activo:
+          type: boolean
+          description: "Nueva disponibilidad del estado (true para activar, false\
+            \ para desactivar)."
+          example: false
+      required:
+      - activo
+    CambiarEstadoCategoriaRequest:
+      type: object
+      description: Solicitud para activar o desactivar una categoría de servicio.
+      properties:
+        activo:
+          type: boolean
+          description: "Nuevo estado de la categoría (true para activar, false para\
+            \ desactivar)."
+          example: false
+      required:
+      - activo
+    CambiarEstadoAreaRequest:
+      type: object
+      description: Solicitud para activar o desactivar un área responsable.
+      properties:
+        activo:
+          type: boolean
+          description: "Nuevo estado del área (true para activar, false para desactivar)."
+          example: false
+      required:
+      - activo
     TecnicoResponse:
       type: object
       description: Técnico activo disponible para asignar una solicitud.
@@ -852,6 +2412,248 @@ components:
           format: date-time
           description: Última actualización registrada.
           example: 2026-11-14T10:00:00
+    CargaTecnico:
+      type: object
+      description: Fila de la matriz de carga técnica (HU-23).
+      properties:
+        tecnico:
+          type: string
+          example: Diana Cárdenas
+        asignadas:
+          type: integer
+          format: int64
+          description: Solicitudes en estado Asignado.
+          example: 2
+        enProceso:
+          type: integer
+          format: int64
+          description: Solicitudes en estado En proceso.
+          example: 1
+        resueltas:
+          type: integer
+          format: int64
+          description: Solicitudes resueltas o cerradas.
+          example: 5
+    ConteoItem:
+      type: object
+      description: Cantidad agrupada por un nombre de catálogo.
+      properties:
+        nombre:
+          type: string
+          description: "Nombre del valor (estado, área o prioridad)."
+          example: Pendiente
+        cantidad:
+          type: integer
+          format: int64
+          description: Cantidad de solicitudes.
+          example: 4
+    FilaReporte:
+      type: object
+      description: Una solicitud dentro del reporte.
+      properties:
+        codigo:
+          type: string
+          example: SOL-2026-0007
+        fechaCreacion:
+          type: string
+          format: date-time
+          example: 2026-11-10T09:30:00
+        categoria:
+          type: string
+          example: Mantenimiento
+        area:
+          type: string
+          example: Mantenimiento general
+        prioridad:
+          type: string
+          example: Alta
+        estado:
+          type: string
+          example: Resuelto
+        tecnico:
+          type:
+          - string
+          - "null"
+          description: Técnico asignado; null si aún no tiene.
+          example: Diana Cárdenas
+        fechaVencimiento:
+          type: string
+          format: date-time
+          example: 2026-11-13T09:30:00
+        fechaResolucion:
+          type:
+          - string
+          - "null"
+          format: date-time
+          description: Primera vez que llegó a Resuelto; null si sigue abierta.
+        diasAtencion:
+          type:
+          - number
+          - "null"
+          description: Días (con un decimal) entre el registro y la resolución.
+          example: 1.5
+        cumplimiento:
+          type: string
+          description: "A tiempo, Fuera de plazo, En plazo o Vencida."
+          example: A tiempo
+    ReporteSolicitudesResponse:
+      type: object
+      description: Reporte de solicitudes registradas en un rango de fechas (HU-24).
+      properties:
+        desde:
+          type: string
+          format: date
+          example: 2026-11-01
+        hasta:
+          type: string
+          format: date
+          example: 2026-11-30
+        alcance:
+          type: string
+          description: Área del reporte o «Todas las áreas».
+          example: Mantenimiento general
+        generadoEn:
+          type: string
+          format: date-time
+          example: 2026-11-26T15:00:00
+        resumen:
+          $ref: "#/components/schemas/ResumenReporte"
+        cargaTecnica:
+          type: array
+          items:
+            $ref: "#/components/schemas/CargaTecnico"
+        filas:
+          type: array
+          items:
+            $ref: "#/components/schemas/FilaReporte"
+    ResumenReporte:
+      type: object
+      description: Indicadores del periodo del reporte.
+      properties:
+        total:
+          type: integer
+          format: int64
+          description: Solicitudes registradas en el periodo.
+          example: 24
+        atendidas:
+          type: integer
+          format: int64
+          description: Resueltas o cerradas.
+          example: 15
+        abiertas:
+          type: integer
+          format: int64
+          description: Todavía abiertas.
+          example: 9
+        vencidas:
+          type: integer
+          format: int64
+          description: Abiertas con el plazo vencido.
+          example: 2
+        atendidasFueraDePlazo:
+          type: integer
+          format: int64
+          description: Atendidas después de su fecha límite.
+          example: 1
+        cumplimientoSla:
+          type:
+          - number
+          - "null"
+          description: Porcentaje de atendidas dentro del plazo; null si aún no hay
+            atendidas.
+          example: 93.3
+        mttrDias:
+          type:
+          - number
+          - "null"
+          description: Tiempo medio de resolución (MTTR) en días; null si aún no hay
+            atendidas.
+          example: 2.4
+        porEstado:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConteoItem"
+        porCategoria:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConteoItem"
+        porPrioridad:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConteoItem"
+    AreaOpcion:
+      type: object
+      description: Área seleccionable en el filtro del reporte.
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nombre:
+          type: string
+          example: Mantenimiento general
+    NotificacionResponse:
+      type: object
+      description: Aviso in-app; normalmente vinculado a una solicitud.
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador.
+          example: 1
+        tipo:
+          type: string
+          description: Tipo de aviso.
+          example: CAMBIO_ESTADO
+        mensaje:
+          type: string
+          description: Texto del aviso.
+          example: Tu solicitud SOL-2026-0001 pasó a En revisión.
+        codigoSolicitud:
+          type:
+          - string
+          - "null"
+          description: Código de la solicitud relacionada; null en avisos generales
+            (consolidado diario).
+          example: SOL-2026-0001
+        leida:
+          type: boolean
+          description: Indica si ya fue leída.
+          example: false
+        fecha:
+          type: string
+          format: date-time
+          description: Fecha de creación.
+          example: 2026-11-14T12:00:00
+    DashboardResponse:
+      type: object
+      description: Indicadores del alcance del usuario autenticado (RF-39/RF-40).
+      properties:
+        total:
+          type: integer
+          format: int64
+          description: Total de solicitudes en el alcance.
+          example: 12
+        vencidas:
+          type: integer
+          format: int64
+          description: Solicitudes activas con plazo vencido.
+          example: 2
+        porEstado:
+          type: array
+          description: Distribución por estado.
+          items:
+            $ref: "#/components/schemas/ConteoItem"
+        porArea:
+          type: array
+          description: Distribución por área.
+          items:
+            $ref: "#/components/schemas/ConteoItem"
+        porPrioridad:
+          type: array
+          description: Distribución por prioridad.
+          items:
+            $ref: "#/components/schemas/ConteoItem"
     PrioridadResponse:
       type: object
       description: Prioridad disponible para registrar solicitudes.
@@ -874,6 +2676,38 @@ components:
           type: boolean
           description: Indica si el plazo se cuenta en días hábiles.
           example: true
+    EstadoResponse:
+      type: object
+      description: Estado disponible para clasificar y consultar solicitudes.
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador del estado.
+          example: 1
+        codigo:
+          type: string
+          description: Código único del estado en UPPER_SNAKE_CASE.
+          example: PENDIENTE
+        nombre:
+          type: string
+          description: Nombre visible del estado.
+          example: Pendiente
+        descripcion:
+          type:
+          - string
+          - "null"
+          description: Descripción breve del estado.
+          example: Solicitud registrada a la espera de revisión inicial.
+        orden:
+          type: integer
+          format: int32
+          description: Orden de presentación del estado.
+          example: 1
+        esFinal:
+          type: boolean
+          description: Indica si el estado representa el cierre final del flujo.
+          example: false
     CategoriaResponse:
       type: object
       description: Categoría disponible para registrar solicitudes.

@@ -53,6 +53,7 @@ public class SecurityConfig {
                                 "/v3/api-docs.yaml", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Métricas (incluido el scrape de Prometheus) solo con token de administrador.
                         .requestMatchers("/actuator/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/admin/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated());
         return http.build();

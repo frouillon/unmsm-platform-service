@@ -19,6 +19,9 @@ public class Area {
     @Column(name = "nombre", nullable = false, unique = true, length = 100)
     private String nombre;
 
+    @Column(name = "descripcion", length = 255)
+    private String descripcion;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "responsable_id")
     private Usuario responsable;
