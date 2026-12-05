@@ -38,7 +38,7 @@ def _run_case(suite: SuiteResult, case_id: str, name: str, fn, *args, **kwargs) 
         detail = fn(*args, **kwargs)
         suite.add(case_id, name, True, str(detail or "OK"), duration_ms=timer.ms)
         return detail
-    except Exception as exc:  # noqa: BLE001 - se reporta como caso fallido
+    except Exception as exc:  # noqa: BLE001
         suite.add(case_id, name, False, f"{type(exc).__name__}: {exc}", duration_ms=timer.ms)
         return None
 
@@ -366,6 +366,57 @@ def ejecutar(base_url: str, out_dir: Path) -> SuiteResult:
 
     _run_case(suite, "F-22", "Filtro de reportes por rango de fechas", filtros_fecha)
 
+    def admin_crud_categorias() -> str:
+        admin: ApiClient = state["admin"]  # type: ignore[assignment]
+        areas = admin.json("GET", "/api/admin/areas", expected={200})
+        assert areas, "Sin áreas para crear una categoría"
+        area_id = areas[0]["id"]
+
+        nombre = _unique("QA categoría")
+        creada = admin.post_json(
+            "/api/admin/categorias",
+            {"nombre": nombre, "areaId": area_id, "activo": True},
+            expected={201},
+        ).json()
+        categoria_id = creada["id"]
+        assert creada["nombre"] == nombre, creada
+
+        actualizada = admin.put_json(
+            f"/api/admin/categorias/{categoria_id}",
+            {"nombre": nombre + " (editada)", "areaId": area_id, "activo": True},
+            expected={200},
+        ).json()
+        assert "editada" in actualizada["nombre"], actualizada
+
+        admin.delete(f"/api/admin/categorias/{categoria_id}", expected={204})
+        assert admin.get(f"/api/admin/categorias/{categoria_id}").status_code == 404
+        return f"Categoría {nombre} creada, actualizada y eliminada"
+
+    _run_case(suite, "F-24", "Administrador: CRUD de categorías", admin_crud_categorias)
+
+    def dashboard_indicadores() -> str:
+        admin: ApiClient = state["admin"]  # type: ignore[assignment]
+        data = admin.json("GET", "/api/dashboard", expected={200})
+        for campo in ("total", "pendientes", "enProceso", "resueltas", "vencidas", "porCategoria"):
+            assert campo in data, f"Falta el indicador {campo}"
+        assert "porcentajeResolucion" in data, data
+        return (
+            f"RF-39/40: total={data['total']}, pendientes={data['pendientes']}, "
+            f"resueltas={data['resueltas']}, %resolución={data['porcentajeResolucion']}"
+        )
+
+    _run_case(suite, "F-25", "Dashboard con indicadores RF-39/RF-40", dashboard_indicadores)
+
+    def admin_protegido() -> str:
+        assert estudiante.get("/api/admin/categorias").status_code == 403
+        tecnico: ApiClient = state["tecnico"]  # type: ignore[assignment]
+        assert tecnico.get("/api/admin/categorias").status_code == 403
+        admin: ApiClient = state["admin"]  # type: ignore[assignment]
+        assert admin.get("/api/admin/categorias", expected={200}).status_code == 200
+        return "Solo ADMINISTRADOR accede a /api/admin/**"
+
+    _run_case(suite, "F-26", "Endpoints administrativos restringidos", admin_protegido)
+
     def frontend() -> str:
         import requests
 
@@ -374,7 +425,7 @@ def ejecutar(base_url: str, out_dir: Path) -> SuiteResult:
         assert "San Marcos" in response.text or "root" in response.text, "HTML inesperado"
         return f"Frontend responde HTTP 200 en {FRONTEND_URL}"
 
-    _run_case(suite, "F-23", "El frontend responde y sirve la aplicación", frontend)
+    _run_case(suite, "F-27", "El frontend responde y sirve la aplicación", frontend)
 
     return suite.finish()
 

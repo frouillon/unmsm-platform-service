@@ -1,10 +1,11 @@
 {
   "metricas": {
-    "peticiones": 21793,
+    "peticiones": 17065,
     "fallidas": 0,
-    "duracion_p95_ms": 108.17667999999945,
+    "duracion_p95_ms": 373.55364000000003,
     "duracion_p99_ms": 0,
-    "throughput_rps": 120.84497861083248,
+    "throughput_rps": 94.0412328753498,
     "vus_max": 35
-  }
+  },
+  "base_url": "https://unmsm-platform-service-production.up.railway.app"
 }

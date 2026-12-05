@@ -1,9 +1,9 @@
 {
   "suite": "funcionales",
   "tipo": "Funcionales",
-  "base_url": "http://localhost:8080",
-  "started_at": "2026-12-04T04:04:43-05:00",
-  "finished_at": "2026-12-04T04:04:47-05:00",
+  "base_url": "https://unmsm-platform-service-production.up.railway.app",
+  "started_at": "2026-12-04T20:30:43-05:00",
+  "finished_at": "2026-12-04T20:31:13-05:00",
   "cases": [
     {
       "id": "F-00",
@@ -11,7 +11,7 @@
       "status": "PASS",
       "detail": "Actuator /health responde UP",
       "evidence": "",
-      "duration_ms": 15
+      "duration_ms": 2203
     },
     {
       "id": "F-01",
@@ -19,7 +19,7 @@
       "status": "PASS",
       "detail": "5/5 sesiones autenticadas (4 roles + segundo estudiante)",
       "evidence": "",
-      "duration_ms": 713
+      "duration_ms": 7269
     },
     {
       "id": "F-02",
@@ -27,7 +27,7 @@
       "status": "PASS",
       "detail": "Usuario autenticado: Andrea Mendoza (ESTUDIANTE)",
       "evidence": "",
-      "duration_ms": 9
+      "duration_ms": 390
     },
     {
       "id": "F-03",
@@ -35,23 +35,23 @@
       "status": "PASS",
       "detail": "5 categorías y 4 prioridades; uso Reserva de ambientes/Media",
       "evidence": "",
-      "duration_ms": 21
+      "duration_ms": 681
     },
     {
       "id": "F-04",
       "name": "Estudiante registra solicitud con evidencia",
       "status": "PASS",
-      "detail": "SOL-2026-0004 creada con 1 evidencia y vencimiento 2026-12-15T04:04:44",
+      "detail": "SOL-2026-0008 creada con 1 evidencia y vencimiento 2026-12-15T20:30:54",
       "evidence": "",
-      "duration_ms": 53
+      "duration_ms": 745
     },
     {
       "id": "F-05",
       "name": "El estudiante ve su solicitud en el listado",
       "status": "PASS",
-      "detail": "4 solicitudes propias; SOL-2026-0004 presente",
+      "detail": "1 solicitudes propias; SOL-2026-0008 presente",
       "evidence": "",
-      "duration_ms": 16
+      "duration_ms": 372
     },
     {
       "id": "F-06",
@@ -59,15 +59,15 @@
       "status": "PASS",
       "detail": "Otro estudiante recibe HTTP 404",
       "evidence": "",
-      "duration_ms": 14
+      "duration_ms": 358
     },
     {
       "id": "F-07",
       "name": "Descarga de evidencia con control de acceso",
       "status": "PASS",
-      "detail": "Evidencia 5 descargada por el dueño; ajena rechazada (404)",
+      "detail": "Evidencia 4 descargada por el dueño; ajena rechazada (404)",
       "evidence": "",
-      "duration_ms": 67
+      "duration_ms": 1065
     },
     {
       "id": "F-08",
@@ -75,31 +75,31 @@
       "status": "PASS",
       "detail": "Solicitud visible para el supervisor; técnico candidato Pedro Salas (10)",
       "evidence": "",
-      "duration_ms": 53
+      "duration_ms": 813
     },
     {
       "id": "F-09",
       "name": "Supervisor avanza Pendiente → En revisión → Asignado",
       "status": "PASS",
-      "detail": "SOL-2026-0004 pasó a Asignado con Pedro Salas",
+      "detail": "SOL-2026-0008 pasó a Asignado con Pedro Salas",
       "evidence": "",
-      "duration_ms": 76
+      "duration_ms": 818
     },
     {
       "id": "F-10",
       "name": "El técnico ve la solicitud asignada",
       "status": "PASS",
-      "detail": "3 solicitudes asignadas; SOL-2026-0004 presente",
+      "detail": "1 solicitudes asignadas; SOL-2026-0008 presente",
       "evidence": "",
-      "duration_ms": 13
+      "duration_ms": 348
     },
     {
       "id": "F-11",
       "name": "Técnico avanza Asignado → En proceso → Resuelto",
       "status": "PASS",
-      "detail": "SOL-2026-0004 pasó a Resuelto",
+      "detail": "SOL-2026-0008 pasó a Resuelto",
       "evidence": "",
-      "duration_ms": 71
+      "duration_ms": 759
     },
     {
       "id": "F-12",
@@ -107,15 +107,15 @@
       "status": "PASS",
       "detail": "Comentario del estudiante registrado",
       "evidence": "",
-      "duration_ms": 40
+      "duration_ms": 394
     },
     {
       "id": "F-13",
       "name": "El estudiante cierra la solicitud resuelta",
       "status": "PASS",
-      "detail": "SOL-2026-0004 cerrada por el estudiante",
+      "detail": "SOL-2026-0008 cerrada por el estudiante",
       "evidence": "",
-      "duration_ms": 36
+      "duration_ms": 375
     },
     {
       "id": "F-14",
@@ -123,15 +123,15 @@
       "status": "PASS",
       "detail": "6 movimientos; último estado Cerrado",
       "evidence": "",
-      "duration_ms": 20
+      "duration_ms": 338
     },
     {
       "id": "F-15",
       "name": "Dashboard disponible para los cuatro roles",
       "status": "PASS",
-      "detail": "Indicadores disponibles: estudiante=4, tecnico=3, supervisor=4, admin=4",
+      "detail": "Indicadores disponibles: estudiante=1, tecnico=1, supervisor=1, admin=8",
       "evidence": "",
-      "duration_ms": 61
+      "duration_ms": 1401
     },
     {
       "id": "F-16",
@@ -139,15 +139,15 @@
       "status": "PASS",
       "detail": "JSON y CSV disponibles; 5 áreas",
       "evidence": "",
-      "duration_ms": 62
+      "duration_ms": 1417
     },
     {
       "id": "F-17",
       "name": "Notificaciones in-app y marcado como leídas",
       "status": "PASS",
-      "detail": "8 notificaciones; 4 no leídas antes de marcar",
+      "detail": "4 notificaciones; 4 no leídas antes de marcar",
       "evidence": "",
-      "duration_ms": 28
+      "duration_ms": 1027
     },
     {
       "id": "F-18",
@@ -155,7 +155,7 @@
       "status": "PASS",
       "detail": "400/404 esperados: 400, 400, 400",
       "evidence": "",
-      "duration_ms": 46
+      "duration_ms": 963
     },
     {
       "id": "F-19",
@@ -163,7 +163,7 @@
       "status": "PASS",
       "detail": "401 sin token y 403 por rol incorrecto",
       "evidence": "",
-      "duration_ms": 92
+      "duration_ms": 2326
     },
     {
       "id": "F-20",
@@ -179,7 +179,7 @@
       "status": "PASS",
       "detail": "Comentario en solicitud cerrada rechazado con 409",
       "evidence": "",
-      "duration_ms": 24
+      "duration_ms": 329
     },
     {
       "id": "F-22",
@@ -187,21 +187,45 @@
       "status": "PASS",
       "detail": "Filtro 2026-11-04..2026-12-04 OK; fecha inválida 400",
       "evidence": "",
-      "duration_ms": 33
+      "duration_ms": 654
     },
     {
-      "id": "F-23",
+      "id": "F-24",
+      "name": "Administrador: CRUD de categorías",
+      "status": "PASS",
+      "detail": "Categoría QA categoría 20261204-203109 creada, actualizada y eliminada",
+      "evidence": "",
+      "duration_ms": 1756
+    },
+    {
+      "id": "F-25",
+      "name": "Dashboard con indicadores RF-39/RF-40",
+      "status": "PASS",
+      "detail": "RF-39/40: total=8, pendientes=0, resueltas=4, %resolución=50.0",
+      "evidence": "",
+      "duration_ms": 365
+    },
+    {
+      "id": "F-26",
+      "name": "Endpoints administrativos restringidos",
+      "status": "PASS",
+      "detail": "Solo ADMINISTRADOR accede a /api/admin/**",
+      "evidence": "",
+      "duration_ms": 919
+    },
+    {
+      "id": "F-27",
       "name": "El frontend responde y sirve la aplicación",
       "status": "PASS",
-      "detail": "Frontend responde HTTP 200 en http://localhost:5173",
+      "detail": "Frontend responde HTTP 200 en https://unmsm-platform-service-production.up.railway.app",
       "evidence": "",
-      "duration_ms": 2085
+      "duration_ms": 1255
     }
   ],
   "notes": [],
   "summary": {
-    "total": 24,
-    "passed": 24,
+    "total": 27,
+    "passed": 27,
     "failed": 0,
     "skipped": 0
   }

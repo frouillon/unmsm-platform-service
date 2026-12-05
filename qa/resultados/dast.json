@@ -1,21 +1,21 @@
 {
   "suite": "dast",
   "tipo": "DAST",
-  "base_url": "http://localhost:8080",
-  "started_at": "2026-12-04T04:18:58-05:00",
-  "finished_at": "2026-12-04T04:20:57-05:00",
+  "base_url": "https://unmsm-platform-service-production.up.railway.app",
+  "started_at": "2026-12-04T20:34:05-05:00",
+  "finished_at": "2026-12-04T20:35:50-05:00",
   "cases": [
     {
       "id": "DAST-01",
       "name": "Escaneo activo con OWASP ZAP",
       "status": "PASS",
-      "detail": "444 alerts: High=0, Medium=0, Low=0, Informational=444",
+      "detail": "14 alerts: High=0, Medium=1, Low=1, Informational=12",
       "evidence": "qa\\resultados\\dast\\zap-alerts.json",
-      "duration_ms": 118135
+      "duration_ms": 104039
     }
   ],
   "notes": [
-    "OpenAPI importado: http://localhost:8080/v3/api-docs",
+    "OpenAPI importado: https://unmsm-platform-service-production.up.railway.app/v3/api-docs",
     "Active scan iniciado: id=0",
     "Active scan finalizado: 100%"
   ],

@@ -1,9 +1,10 @@
 {
   "vus_max": 300,
-  "peticiones": 91420,
+  "peticiones": 97663,
   "fallidas_rate": 0,
-  "duracion_p95_ms": 272.54733500000003,
+  "duracion_p95_ms": 126.5944,
   "duracion_p99_ms": 0,
-  "throughput_rps": 337.23090266894513,
-  "iteraciones": 30473
+  "throughput_rps": 358.65837740488814,
+  "iteraciones": 32554,
+  "base_url": "http://localhost:8080"
 }

@@ -73,6 +73,7 @@ export function autenticacion(data) {
 
 export function handleSummary(data) {
   const resumen = {
+    base_url: baseUrl(),
     metricas: {
       peticiones: data.metrics.http_reqs?.values?.count ?? 0,
       fallidas: data.metrics.http_req_failed?.values?.rate ?? 0,
