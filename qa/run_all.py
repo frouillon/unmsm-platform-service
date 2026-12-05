@@ -147,8 +147,9 @@ def _carga_block(load: dict | None, stress: dict | None) -> str:
     lines = ["### Carga y estrés (k6)", ""]
     if load:
         m = load.get("metricas", load)
+        base = load.get("base_url", "")
         lines.append(
-            f"- **Carga:** {m.get('peticiones', 0)} peticiones, "
+            f"- **Carga** (`{base}`): {m.get('peticiones', 0)} peticiones, "
             f"{round(m.get('fallidas', 0) * 100, 2)}% fallidas, "
             f"p95 {round(m.get('duracion_p95_ms', 0))} ms, "
             f"throughput {round(m.get('throughput_rps', 0), 2)} req/s, "
@@ -156,8 +157,9 @@ def _carga_block(load: dict | None, stress: dict | None) -> str:
         )
     if stress:
         m = stress.get("metricas", stress)
+        base = stress.get("base_url", "")
         lines.append(
-            f"- **Estrés:** {m.get('peticiones', 0)} peticiones, "
+            f"- **Estrés** (`{base}`): {m.get('peticiones', 0)} peticiones, "
             f"{round(m.get('fallidas_rate', 0) * 100, 2)}% fallidas, "
             f"p95 {round(m.get('duracion_p95_ms', 0))} ms, "
             f"p99 {round(m.get('duracion_p99_ms', 0))} ms, "
@@ -176,9 +178,13 @@ def generate_report() -> str:
     failed = sum(s["summary"]["failed"] for s in suites.values() if s)
     skipped = sum(s["summary"]["skipped"] for s in suites.values() if s)
 
+    api_env = suites["Funcionales"].get("base_url") if suites["Funcionales"] else BASE_URL
+    front_env = suites["Usuario"].get("base_url") if suites["Usuario"] else FRONTEND_URL
+
     resumen_lines = [
         f"- **Total:** {total} casos · **PASS:** {passed} · **FAIL:** {failed} · **SKIP:** {skipped}",
-        f"- **Entorno:** `{BASE_URL}` (frontend `{FRONTEND_URL}`)",
+        f"- **Entorno API:** `{api_env}`",
+        f"- **Entorno frontend:** `{front_env}`",
     ]
     for name in SUITES:
         s = suites[name]

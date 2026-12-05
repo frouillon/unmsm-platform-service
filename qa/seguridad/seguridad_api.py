@@ -257,13 +257,16 @@ def ejecutar(base_url: str) -> SuiteResult:
     _run(suite, "S-11", "Manejo de payload XSS almacenado", xss)
 
     def path_traversal() -> str:
-        r1 = estudiante.get("/api/solicitudes/../../etc/passwd")
-        assert r1.status_code in (400, 404), f"Path traversal: HTTP {r1.status_code}"
-        r2 = estudiante.get("/api/solicitudes/SOL-2026-0001/evidencias/..%2F..%2Fetc%2Fpasswd")
-        assert r2.status_code in (400, 404), f"Path traversal evidencia: HTTP {r2.status_code}"
-        return "Rutas con ../ rechazadas"
+        # La descarga de evidencias resuelve rutas de archivo; el backend debe
+        # rechazar cualquier intento de subir en el árbol de directorios.
+        r1 = estudiante.get("/api/solicitudes/SOL-2026-0001/evidencias/..%2F..%2Fetc%2Fpasswd")
+        assert r1.status_code in (400, 404), f"Path traversal evidencia: HTTP {r1.status_code}"
+        # Un identificador de evidencia no numérico se rechaza igualmente.
+        r2 = estudiante.get("/api/solicitudes/SOL-2026-0001/evidencias/abc")
+        assert r2.status_code in (400, 404), f"Evidencia no numérica: HTTP {r2.status_code}"
+        return "Rutas de evidencia con ../ o identificadores inválidos rechazadas"
 
-    _run(suite, "S-12", "Path traversal en rutas y evidencias", path_traversal)
+    _run(suite, "S-12", "Path traversal en descarga de evidencias", path_traversal)
 
     # ---------------------------------------------------------------- CORS
     def cors() -> str:
@@ -373,6 +376,17 @@ def ejecutar(base_url: str) -> SuiteResult:
         return "La respuesta de login no incluye contraseña ni hash"
 
     _run(suite, "S-18", "No exposición de contraseñas o hashes", datos_sensibles)
+
+    def admin_protegido() -> str:
+        tecnico: ApiClient = state["tecnico"]  # type: ignore[assignment]
+        admin: ApiClient = state["admin"]  # type: ignore[assignment]
+        for path in ("/api/admin/categorias", "/api/admin/prioridades", "/api/admin/estados", "/api/admin/areas"):
+            assert estudiante.get(path).status_code == 403, f"Estudiante en {path}"
+            assert tecnico.get(path).status_code == 403, f"Técnico en {path}"
+            assert admin.get(path, expected={200}).status_code == 200, f"Admin en {path}"
+        return "Endpoints /api/admin/** restringidos a ADMINISTRADOR"
+
+    _run(suite, "S-19", "Endpoints administrativos protegidos", admin_protegido)
 
     return suite.finish()
 

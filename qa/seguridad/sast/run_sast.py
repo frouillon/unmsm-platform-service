@@ -142,8 +142,11 @@ def _trivy(suite: SuiteResult, out: Path) -> None:
             vulns += len(result.get("Vulnerabilities") or [])
             secrets += len(result.get("Secrets") or [])
             misconfigs += len(result.get("Misconfigurations") or [])
-        detail = f"{vulns} vulnerabilidades, {secrets} secretos, {misconfigs} misconfiguraciones"
-        suite.add("SAST-02", "Trivy sobre el repositorio", True, detail, str(target), timer.ms)
+        detalle = (
+            f"{vulns} vulnerabilidades, {secrets} secretos, "
+            f"{misconfigs} misconfiguración{'es' if misconfigs != 1 else ''}"
+        )
+        suite.add("SAST-02", "Trivy sobre el repositorio", True, detalle, str(target), timer.ms)
     except Exception as exc:  # noqa: BLE001
         suite.add("SAST-02", "Trivy sobre el repositorio", False, f"{type(exc).__name__}: {exc}")
 

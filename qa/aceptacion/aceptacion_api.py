@@ -241,6 +241,37 @@ def ejecutar(base_url: str) -> SuiteResult:
 
     _run(suite, "A-15", "RNF-14 · Autorización por rol", autorizacion)
 
+    def admin_crud() -> str:
+        admin: ApiClient = state["admin"]  # type: ignore[assignment]
+        areas = admin.json("GET", "/api/admin/areas", expected={200})
+        assert areas, "Sin áreas"
+        nombre = f"QA aceptación {datetime.now().strftime('%H%M%S')}"
+        creada = admin.post_json(
+            "/api/admin/categorias",
+            {"nombre": nombre, "areaId": areas[0]["id"], "activo": True},
+            expected={201},
+        ).json()
+        assert creada["nombre"] == nombre
+        admin.put_json(
+            f"/api/admin/categorias/{creada['id']}",
+            {"nombre": nombre + " (actualizada)", "areaId": areas[0]["id"], "activo": True},
+            expected={200},
+        )
+        admin.delete(f"/api/admin/categorias/{creada['id']}", expected={204})
+        assert admin.get(f"/api/admin/categorias/{creada['id']}").status_code == 404
+        return f"CRUD de categoría {nombre} verificado"
+
+    _run(suite, "A-16", "Módulo administración · CRUD de catálogos", admin_crud)
+
+    def dashboard_rf() -> str:
+        admin: ApiClient = state["admin"]  # type: ignore[assignment]
+        data = admin.json("GET", "/api/dashboard", expected={200})
+        assert all(k in data for k in ("pendientes", "enProceso", "resueltas", "porCategoria")), data
+        assert "porcentajeResolucion" in data, data
+        return f"Indicadores RF-39/40 presentes (total={data['total']}, resueltas={data['resueltas']})"
+
+    _run(suite, "A-17", "RF-39/RF-40 · Dashboard con indicadores completos", dashboard_rf)
+
     return suite.finish()
 
 

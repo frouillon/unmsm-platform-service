@@ -43,6 +43,7 @@ export function estres(data) {
 
 export function handleSummary(data) {
   const resumen = {
+    base_url: baseUrl(),
     vus_max: data.metrics.vus_max?.values?.value ?? 0,
     peticiones: data.metrics.http_reqs?.values?.count ?? 0,
     fallidas_rate: data.metrics.http_req_failed?.values?.rate ?? 0,

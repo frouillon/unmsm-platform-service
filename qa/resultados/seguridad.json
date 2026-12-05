@@ -1,9 +1,9 @@
 {
   "suite": "seguridad",
   "tipo": "Seguridad",
-  "base_url": "http://localhost:8080",
-  "started_at": "2026-12-04T04:07:40-05:00",
-  "finished_at": "2026-12-04T04:07:46-05:00",
+  "base_url": "https://unmsm-platform-service-production.up.railway.app",
+  "started_at": "2026-12-04T20:33:12-05:00",
+  "finished_at": "2026-12-04T20:33:55-05:00",
   "cases": [
     {
       "id": "S-00",
@@ -11,7 +11,7 @@
       "status": "PASS",
       "detail": "API disponible para las pruebas de seguridad",
       "evidence": "",
-      "duration_ms": 29
+      "duration_ms": 985
     },
     {
       "id": "S-01",
@@ -19,15 +19,15 @@
       "status": "PASS",
       "detail": "Seis sesiones de prueba autenticadas",
       "evidence": "",
-      "duration_ms": 902
+      "duration_ms": 6101
     },
     {
       "id": "S-02",
       "name": "TLS y HSTS en el entorno HTTPS",
-      "status": "SKIP",
-      "detail": "Entorno HTTP local; el caso se ejecuta contra el despliegue HTTPS.",
+      "status": "FAIL",
+      "detail": "AssertionError: Falta Strict-Transport-Security en HTTPS",
       "evidence": "",
-      "duration_ms": 0
+      "duration_ms": 974
     },
     {
       "id": "S-03",
@@ -35,7 +35,7 @@
       "status": "FAIL",
       "detail": "AssertionError: Faltan cabeceras: content-security-policy, referrer-policy",
       "evidence": "",
-      "duration_ms": 18
+      "duration_ms": 1009
     },
     {
       "id": "S-04",
@@ -43,7 +43,7 @@
       "status": "PASS",
       "detail": "Endpoints privados responden 401 sin token",
       "evidence": "",
-      "duration_ms": 19
+      "duration_ms": 1449
     },
     {
       "id": "S-05",
@@ -51,7 +51,7 @@
       "status": "PASS",
       "detail": "Tokens manipulados, alg=none y basura rechazados con 401",
       "evidence": "",
-      "duration_ms": 87
+      "duration_ms": 2672
     },
     {
       "id": "S-06",
@@ -59,7 +59,7 @@
       "status": "PASS",
       "detail": "Mismo código y mensaje para usuario inexistente y contraseña incorrecta",
       "evidence": "",
-      "duration_ms": 226
+      "duration_ms": 1868
     },
     {
       "id": "S-07",
@@ -67,7 +67,7 @@
       "status": "FAIL",
       "detail": "AssertionError: Sin límite de intentos; códigos=[401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 401]",
       "evidence": "",
-      "duration_ms": 1450
+      "duration_ms": 5140
     },
     {
       "id": "S-08",
@@ -75,15 +75,15 @@
       "status": "PASS",
       "detail": "12 combinaciones rol/recurso verificadas",
       "evidence": "",
-      "duration_ms": 104
+      "duration_ms": 3646
     },
     {
       "id": "S-09",
       "name": "IDOR/BOLA en solicitud y evidencia",
       "status": "PASS",
-      "detail": "SOL-2026-0009: dueño/admin sí; otro estudiante, supervisor de otra área y técnico no asignado no",
+      "detail": "SOL-2026-0013: dueño/admin sí; otro estudiante, supervisor de otra área y técnico no asignado no",
       "evidence": "",
-      "duration_ms": 107
+      "duration_ms": 2923
     },
     {
       "id": "S-10",
@@ -91,7 +91,7 @@
       "status": "PASS",
       "detail": "Payloads SQLi rechazados sin error 500",
       "evidence": "",
-      "duration_ms": 56
+      "duration_ms": 1568
     },
     {
       "id": "S-11",
@@ -99,23 +99,23 @@
       "status": "PASS",
       "detail": "El API devuelve JSON; el escape visual debe verificarse en el frontend (React)",
       "evidence": "",
-      "duration_ms": 65
+      "duration_ms": 1659
     },
     {
       "id": "S-12",
-      "name": "Path traversal en rutas y evidencias",
+      "name": "Path traversal en descarga de evidencias",
       "status": "PASS",
-      "detail": "Rutas con ../ rechazadas",
+      "detail": "Rutas de evidencia con ../ o identificadores inválidos rechazadas",
       "evidence": "",
-      "duration_ms": 13
+      "duration_ms": 615
     },
     {
       "id": "S-13",
       "name": "CORS restringido al origen de la aplicación",
       "status": "PASS",
-      "detail": "Origen malicioso rechazado; http://localhost:5173 permitido",
+      "detail": "Origen malicioso rechazado; https://unmsm-platform-service-production.up.railway.app permitido",
       "evidence": "",
-      "duration_ms": 25
+      "duration_ms": 1731
     },
     {
       "id": "S-14",
@@ -123,7 +123,7 @@
       "status": "PASS",
       "detail": "Health público; metrics/prometheus solo con rol ADMINISTRADOR",
       "evidence": "",
-      "duration_ms": 2158
+      "duration_ms": 2107
     },
     {
       "id": "S-14b",
@@ -131,7 +131,7 @@
       "status": "FAIL",
       "detail": "AssertionError: Accept no soportado devolvió HTTP 500 (esperado 406)",
       "evidence": "",
-      "duration_ms": 5
+      "duration_ms": 288
     },
     {
       "id": "S-15",
@@ -139,7 +139,7 @@
       "status": "PASS",
       "detail": "OpenAPI público (documentado como riesgo aceptado en producción)",
       "evidence": "",
-      "duration_ms": 36
+      "duration_ms": 852
     },
     {
       "id": "S-16",
@@ -147,7 +147,7 @@
       "status": "PASS",
       "detail": "JSON malformado 400; método no permitido 401; sin stacktrace",
       "evidence": "",
-      "duration_ms": 9
+      "duration_ms": 1134
     },
     {
       "id": "S-17",
@@ -155,7 +155,7 @@
       "status": "FAIL",
       "detail": "AssertionError: Archivo vacío: HTTP 201",
       "evidence": "",
-      "duration_ms": 76
+      "duration_ms": 1331
     },
     {
       "id": "S-18",
@@ -163,14 +163,22 @@
       "status": "PASS",
       "detail": "La respuesta de login no incluye contraseña ni hash",
       "evidence": "",
-      "duration_ms": 107
+      "duration_ms": 380
+    },
+    {
+      "id": "S-19",
+      "name": "Endpoints administrativos protegidos",
+      "status": "PASS",
+      "detail": "Endpoints /api/admin/** restringidos a ADMINISTRADOR",
+      "evidence": "",
+      "duration_ms": 3759
     }
   ],
   "notes": [],
   "summary": {
-    "total": 20,
-    "passed": 15,
-    "failed": 4,
-    "skipped": 1
+    "total": 21,
+    "passed": 16,
+    "failed": 5,
+    "skipped": 0
   }
 }

@@ -61,6 +61,12 @@ class ApiClient:
     def post_json(self, path: str, payload: Any, **kwargs: Any) -> requests.Response:
         return self.post(path, json=payload, **kwargs)
 
+    def put_json(self, path: str, payload: Any, **kwargs: Any) -> requests.Response:
+        return self.request("PUT", path, json=payload, **kwargs)
+
+    def delete(self, path: str, **kwargs: Any) -> requests.Response:
+        return self.request("DELETE", path, **kwargs)
+
     def post_multipart(
         self,
         path: str,
