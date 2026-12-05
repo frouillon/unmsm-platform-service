@@ -30,6 +30,14 @@ _(Pendiente de agregar en esta carpeta.)_
 | Suite re-ejecutable de pruebas | [`../qa/README.md`](../qa/README.md) |
 | Resultados (JSON) | [`../qa/resultados/`](../qa/resultados/) |
 
+## Manuales
+
+| Entregable | Ubicación |
+|---|---|
+| Manual de Usuario | [`manuales/Manual_de_Usuario.docx`](./manuales/Manual_de_Usuario.docx) |
+| Manual Técnico | [`manuales/Manual_Tecnico.docx`](./manuales/Manual_Tecnico.docx) |
+| Cómo mantenerlos actualizados | [`manuales/LEEME.md`](./manuales/LEEME.md) |
+
 ## Documentación transversal
 
 - Registro de uso de IA: [`registro-uso-ia.md`](./registro-uso-ia.md)
