@@ -18,9 +18,11 @@ import gs.unmsm.platform.modules.solicitud.repository.PrioridadRepository;
 import gs.unmsm.platform.modules.solicitud.repository.SolicitudRepository;
 import gs.unmsm.platform.modules.trazabilidad.model.HistorialEstado;
 import gs.unmsm.platform.modules.trazabilidad.repository.HistorialEstadoRepository;
+import gs.unmsm.platform.modules.triaje.event.SolicitudCreadaEvent;
 import gs.unmsm.platform.modules.usuario.model.Usuario;
 import gs.unmsm.platform.modules.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,6 +47,7 @@ public class SolicitudService {
     private final EvidenciaRepository evidencias;
     private final CodigoSolicitudGenerator codigos;
     private final EvidenciaStorage storage;
+    private final ApplicationEventPublisher eventos;
     private final Clock clock;
 
     @Transactional
@@ -104,6 +107,10 @@ public class SolicitudService {
                         .build())
                 .toList();
         evidencias.saveAll(guardadas);
+
+        eventos.publishEvent(new SolicitudCreadaEvent(solicitud.getId(), solicitud.getCodigo(),
+                solicitud.getAsunto(), solicitud.getDescripcion(),
+                categoria.getNombre(), prioridad.getNombre()));
 
         return new SolicitudRegistradaResponse(solicitud.getId(), solicitud.getCodigo(), solicitud.getAsunto(),
                 categoria.getNombre(), categoria.getArea().getNombre(), prioridad.getNombre(), pendiente.getNombre(),

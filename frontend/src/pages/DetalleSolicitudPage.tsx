@@ -118,6 +118,43 @@ export function DetalleSolicitudPage() {
             <p className="text-[13px] whitespace-pre-line">{s.descripcion}</p>
           </section>
 
+          {s.triaje && (
+            <section className={`${card} p-5`} aria-labelledby="triaje">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 id="triaje" className="font-sans text-[15px] font-semibold tracking-normal">
+                  Sugerencia automática
+                </h2>
+                <span className="rounded-full bg-subtle-soft px-2.5 py-1 text-[11px] font-semibold text-subtle">
+                  {s.triaje.origen === 'LLM' ? 'IA · Gemini' : 'Análisis local'}
+                  {s.triaje.confianza != null && ` · ${Math.round(s.triaje.confianza * 100)}%`}
+                </span>
+              </div>
+              <div className="mb-3 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
+                <span>
+                  <span className="text-muted">Categoría: </span>
+                  {s.triaje.categoriaSugerida ?? 'Sin cambios'}
+                </span>
+                <span>
+                  <span className="text-muted">Prioridad: </span>
+                  {s.triaje.prioridadSugerida ?? 'Sin cambios'}
+                </span>
+              </div>
+              {s.triaje.resumen && <p className="mb-3 text-[13px]">{s.triaje.resumen}</p>}
+              {s.triaje.palabrasClave.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {s.triaje.palabrasClave.map((palabra) => (
+                    <span key={palabra} className="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">
+                      {palabra}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <p className="mt-3 text-[11px] text-muted">
+                Es una recomendación. La categoría y prioridad de la solicitud no se modifican.
+              </p>
+            </section>
+          )}
+
           <section className={`${card} p-5`} aria-labelledby="evidencias">
             <h2 id="evidencias" className="mb-3 font-sans text-[15px] font-semibold tracking-normal">
               Evidencias

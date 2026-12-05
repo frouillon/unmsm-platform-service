@@ -3,7 +3,7 @@ import { setUnauthorizedHandler } from '../../lib/api'
 import { clearToken, getToken, setToken } from '../../lib/session'
 import * as authApi from './authApi'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext'
-import type { UsuarioActual } from './types'
+import { esDesafioMfa, type LoginOutcome, type UsuarioActual } from './types'
 
 type AuthState = {
   status: AuthStatus
@@ -37,19 +37,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
   }, [])
 
-  const login = useCallback(async (correo: string, password: string) => {
-    const response = await authApi.login(correo, password)
+  const autenticar = useCallback((response: { token: string; usuario: UsuarioActual }) => {
     setToken(response.token)
     setState({ status: 'authenticated', usuario: response.usuario, sessionExpired: false })
     return response.usuario
   }, [])
+
+  const login = useCallback(
+    async (correo: string, password: string): Promise<LoginOutcome> => {
+      const response = await authApi.login(correo, password)
+      if (esDesafioMfa(response)) {
+        return { tipo: 'mfa', desafio: response }
+      }
+      return { tipo: 'autenticado', usuario: autenticar(response) }
+    },
+    [autenticar],
+  )
+
+  const completarMfa = useCallback(
+    async (desafio: string, codigo: string) => autenticar(await authApi.verificarMfa(desafio, codigo)),
+    [autenticar],
+  )
+
+  const reenviarMfa = useCallback((desafio: string) => authApi.reenviarMfa(desafio), [])
 
   const logout = useCallback(() => {
     clearToken()
     setState(anonymous)
   }, [])
 
-  const value = useMemo<AuthContextValue>(() => ({ ...state, login, logout }), [state, login, logout])
+  const value = useMemo<AuthContextValue>(
+    () => ({ ...state, login, completarMfa, reenviarMfa, logout }),
+    [state, login, completarMfa, reenviarMfa, logout],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

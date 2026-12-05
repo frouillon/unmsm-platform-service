@@ -45,13 +45,17 @@ class AuthServiceTest {
     UsuarioRepository usuarios;
     @Mock
     JwtService jwtService;
+    @Mock
+    LoginIntentoService intentos;
+    @Mock
+    MfaService mfa;
 
     private final PasswordEncoder encoder = new BCryptPasswordEncoder(COSTO_MINIMO_DE_BCRYPT);
     private AuthService servicio;
 
     @BeforeEach
     void crearServicio() {
-        servicio = new AuthService(usuarios, encoder, jwtService);
+        servicio = new AuthService(usuarios, encoder, jwtService, intentos, mfa);
     }
 
     @Test
@@ -60,7 +64,7 @@ class AuthServiceTest {
         when(jwtService.emitir(any(UsuarioAutenticado.class)))
                 .thenReturn(new JwtService.TokenEmitido("token-de-prueba", Instant.parse("2026-10-20T23:00:00Z")));
 
-        LoginResponse respuesta = servicio.login(new LoginRequest("  Ana.Torres@UNMSM.edu.pe ", CLAVE));
+        LoginResponse respuesta = servicio.login(new LoginRequest("  Ana.Torres@UNMSM.edu.pe ", CLAVE)).acceso();
 
         assertThat(respuesta.token()).isEqualTo("token-de-prueba");
         assertThat(respuesta.usuario().correo()).isEqualTo(CORREO);

@@ -49,6 +49,23 @@ DB_PASSWORD=tu_contraseña
 
 Plantilla de variables: [`.env.example`](.env.example). El archivo `.env` no se sube al repo.
 
+## Correo, MFA y triaje
+
+Estas funciones se configuran por variables de entorno y quedan apagadas o en modo seguro por defecto:
+
+- **Correo SMTP:** `CORREO_HABILITADO=false` por defecto; los avisos de cambio de estado/asignación solo se registran en el log.
+  Para enviarlos define `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_STARTTLS`, `MAIL_FROM` y
+  `CORREO_HABILITADO=true`.
+- **Límite de intentos:** activo por defecto (`LOGIN_INTENTOS_MAX=5` fallos por correo + IP en 15 minutos). Responde 429 con `Retry-After`.
+- **MFA por correo:** `MFA_HABILITADO=false` por defecto. Al activarlo, `ADMINISTRADOR` y `SUPERVISOR` reciben un código de 6 dígitos
+  y el login devuelve un desafío que el frontend completa en `/api/auth/mfa/verificar`. Requiere SMTP operativo.
+- **Triaje:** activo por defecto con un clasificador heurístico local. Si defines `GEMINI_API_KEY`, se usa Gemini
+  (`GEMINI_MODELO=gemini-2.0-flash`) y, ante cualquier fallo, se vuelve al análisis local. La sugerencia nunca sobrescribe
+  la categoría ni la prioridad elegidas.
+
+Para ejecutar las suites de QA automatizadas contra un entorno con MFA activo, desactívalo (`MFA_HABILITADO=false`),
+porque no tienen acceso al buzón para leer el código.
+
 ## Documentación de la API
 
 Con el backend en marcha:

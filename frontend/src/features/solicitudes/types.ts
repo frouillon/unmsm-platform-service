@@ -62,6 +62,18 @@ export type Comentario = {
   fecha: string
 }
 
+export type Triaje = {
+  categoriaSugeridaId: number | null
+  categoriaSugerida: string | null
+  prioridadSugeridaId: number | null
+  prioridadSugerida: Prioridad | null
+  resumen: string | null
+  confianza: number | null
+  origen: 'LLM' | 'HEURISTICO'
+  palabrasClave: string[]
+  fechaCreacion: string
+}
+
 export type AccionDisponible = {
   estado: Estado
   requiereTecnico: boolean
@@ -82,6 +94,7 @@ export type SolicitudDetalle = Omit<SolicitudResumen, 'ultimaActualizacion'> & {
   evidencias: EvidenciaDetalle[]
   historial: Movimiento[]
   comentarios: Comentario[]
+  triaje: Triaje | null
   accion: AccionDisponible | null
 }
 
