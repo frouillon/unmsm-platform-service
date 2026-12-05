@@ -149,6 +149,10 @@
 				<configuration>
 					<systemPropertyVariables>
 						<app.sla.alertas.habilitado>false</app.sla.alertas.habilitado>
+						<app.correo.habilitado>false</app.correo.habilitado>
+						<app.login.intentos.habilitado>false</app.login.intentos.habilitado>
+						<app.mfa.habilitado>false</app.mfa.habilitado>
+						<app.triaje.habilitado>false</app.triaje.habilitado>
 					</systemPropertyVariables>
 				</configuration>
 			</plugin>

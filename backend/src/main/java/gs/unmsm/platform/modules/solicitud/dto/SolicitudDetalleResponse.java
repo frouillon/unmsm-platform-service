@@ -62,6 +62,9 @@ public record SolicitudDetalleResponse(
         @Schema(description = "Comentarios de la solicitud, del más antiguo al más reciente.")
         List<ComentarioResponse> comentarios,
 
+        @Schema(description = "Sugerencia automática de triaje; null si aún no se generó.")
+        TriajeResponse triaje,
+
         @Schema(description = "Siguiente acción que puede ejecutar el usuario; null si no le corresponde moverla.")
         AccionResponse accion
 ) {

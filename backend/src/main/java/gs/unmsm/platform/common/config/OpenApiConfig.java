@@ -76,6 +76,7 @@ public class OpenApiConfig {
                 .addResponses("Forbidden", error("El usuario no tiene permisos para esta operación."))
                 .addResponses("NotFound", error("El recurso solicitado no existe."))
                 .addResponses("Conflict", error("La operación no está permitida por las reglas de negocio."))
+                .addResponses("TooManyRequests", error("Demasiados intentos. Espera antes de volver a intentarlo."))
                 .addResponses("PayloadTooLarge", error("El archivo supera el tamaño permitido."))
                 .addResponses("InternalServerError", error("Error inesperado del servidor."));
 

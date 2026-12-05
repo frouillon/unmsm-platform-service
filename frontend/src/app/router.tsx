@@ -6,6 +6,7 @@ import type { Rol } from '../lib/domain'
 import { AreasAdminPage } from '../pages/AreasAdminPage'
 import { AsignadasPage } from '../pages/AsignadasPage'
 import { CategoriasAdminPage } from '../pages/CategoriasAdminPage'
+import { ConfiguracionAdminPage } from '../pages/ConfiguracionAdminPage'
 import { DetalleSolicitudPage } from '../pages/DetalleSolicitudPage'
 import { EstadosAdminPage } from '../pages/EstadosAdminPage'
 import { HistorialTecnicoPage } from '../pages/HistorialTecnicoPage'
@@ -21,10 +22,11 @@ import { NuevaSolicitudPage } from '../pages/NuevaSolicitudPage'
 import { PerfilPage } from '../pages/PerfilPage'
 import { PrioridadesAdminPage } from '../pages/PrioridadesAdminPage'
 import { ReportesPage } from '../pages/ReportesPage'
-import { SectionPlaceholder as Section } from '../pages/SectionPlaceholder'
+import { RolesAdminPage } from '../pages/RolesAdminPage'
 import { SolicitudesAdminPage } from '../pages/SolicitudesAdminPage'
 import { SolicitudesAreaPage } from '../pages/SolicitudesAreaPage'
 import { TecnicosPage } from '../pages/TecnicosPage'
+import { UsuariosAdminPage } from '../pages/UsuariosAdminPage'
 
 const forRole = (rol: Rol, children: RouteObject[]): RouteObject => ({
   element: <RequireAuth roles={[rol]} />,
@@ -68,14 +70,8 @@ export const router = createBrowserRouter([
             { path: '/admin/solicitudes', element: <SolicitudesAdminPage /> },
             { path: '/admin/solicitudes/:codigo', element: <DetalleSolicitudPage /> },
             { path: '/admin/reportes', element: <ReportesPage /> },
-            {
-              path: '/admin/usuarios',
-              element: <Section title="Usuarios" subtitle="Gestiona cuentas, roles y acceso al sistema." icon="users" />,
-            },
-            {
-              path: '/admin/roles',
-              element: <Section title="Roles" subtitle="Qué puede hacer cada perfil dentro del portal de servicios." icon="shield" />,
-            },
+            { path: '/admin/usuarios', element: <UsuariosAdminPage /> },
+            { path: '/admin/roles', element: <RolesAdminPage /> },
             {
               path: '/admin/catalogos',
               element: <CatalogosLayout />,
@@ -91,10 +87,7 @@ export const router = createBrowserRouter([
             { path: '/admin/categorias', element: <Navigate to="/admin/catalogos/categorias" replace /> },
             { path: '/admin/prioridades', element: <Navigate to="/admin/catalogos/prioridades" replace /> },
             { path: '/admin/estados', element: <Navigate to="/admin/catalogos/estados" replace /> },
-            {
-              path: '/admin/configuracion',
-              element: <Section title="Configuración" subtitle="Administra los catálogos y reglas que usa todo el sistema." icon="sliders" />,
-            },
+            { path: '/admin/configuracion', element: <ConfiguracionAdminPage /> },
           ]),
           { path: '/notificaciones', element: <NotificacionesPage /> },
           { path: '/perfil', element: <PerfilPage /> },

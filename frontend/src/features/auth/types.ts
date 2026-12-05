@@ -15,3 +15,20 @@ export type LoginResponse = {
   expiraEn: string
   usuario: UsuarioActual
 }
+
+export type MfaChallenge = {
+  mfaRequerido: true
+  desafio: string
+  desafioExpiraEn: string
+  correoEnmascarado: string
+}
+
+export type LoginResult = LoginResponse | MfaChallenge
+
+export type LoginOutcome =
+  | { tipo: 'autenticado'; usuario: UsuarioActual }
+  | { tipo: 'mfa'; desafio: MfaChallenge }
+
+export function esDesafioMfa(resultado: LoginResult): resultado is MfaChallenge {
+  return 'mfaRequerido' in resultado && resultado.mfaRequerido === true
+}

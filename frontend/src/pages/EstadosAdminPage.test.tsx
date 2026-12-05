@@ -82,6 +82,8 @@ function renderEstados(rol: Rol = 'ADMINISTRADOR') {
     },
     sessionExpired: false,
     login: vi.fn(),
+    completarMfa: vi.fn(),
+    reenviarMfa: vi.fn(),
     logout: vi.fn(),
   }
 

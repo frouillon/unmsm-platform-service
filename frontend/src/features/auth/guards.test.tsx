@@ -24,7 +24,14 @@ const sesionDe = (rol: Rol): Pick<AuthContextValue, 'status' | 'usuario'> => ({
 
 /** Abre `ruta` en una aplicación mínima: una zona de administración, el login y los inicios por rol. */
 function abrir(ruta: string, sesion: Pick<AuthContextValue, 'status' | 'usuario'>) {
-  const auth: AuthContextValue = { ...sesion, sessionExpired: false, login: vi.fn(), logout: vi.fn() }
+  const auth: AuthContextValue = {
+    ...sesion,
+    sessionExpired: false,
+    login: vi.fn(),
+    completarMfa: vi.fn(),
+    reenviarMfa: vi.fn(),
+    logout: vi.fn(),
+  }
   return render(
     <AuthContext.Provider value={auth}>
       <MemoryRouter initialEntries={[ruta]}>

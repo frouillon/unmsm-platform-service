@@ -5,9 +5,11 @@ import gs.unmsm.platform.common.exception.FieldValidationException;
 import gs.unmsm.platform.common.exception.ResourceNotFoundException;
 import gs.unmsm.platform.common.exception.UnauthorizedException;
 import gs.unmsm.platform.common.security.UsuarioAutenticado;
+import gs.unmsm.platform.modules.correo.event.SolicitudActualizadaEvent;
 import gs.unmsm.platform.modules.notificacion.service.NotificacionService;
 import gs.unmsm.platform.modules.solicitud.dto.AvanzarSolicitudRequest;
 import gs.unmsm.platform.modules.solicitud.model.Estado;
+import gs.unmsm.platform.modules.solicitud.model.EstadoNombre;
 import gs.unmsm.platform.modules.solicitud.model.Solicitud;
 import gs.unmsm.platform.modules.solicitud.repository.EstadoRepository;
 import gs.unmsm.platform.modules.solicitud.repository.SolicitudRepository;
@@ -17,6 +19,7 @@ import gs.unmsm.platform.modules.usuario.model.RolNombre;
 import gs.unmsm.platform.modules.usuario.model.Usuario;
 import gs.unmsm.platform.modules.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +37,7 @@ public class SolicitudFlujoService {
     private final UsuarioRepository usuarios;
     private final HistorialEstadoRepository historial;
     private final NotificacionService notificaciones;
+    private final ApplicationEventPublisher eventos;
     private final Clock clock;
 
     /** Cambia el estado, asigna al técnico cuando corresponde y deja el movimiento en el seguimiento. */
@@ -76,6 +80,16 @@ public class SolicitudFlujoService {
                 .fechaRegistro(ahora)
                 .build());
         notificaciones.avisarCambioEstado(solicitud, actor, paso.destino());
+        eventos.publishEvent(new SolicitudActualizadaEvent(
+                solicitud.getCodigo(),
+                solicitud.getAsunto(),
+                paso.destino(),
+                actor.getCorreoInstitucional(),
+                solicitud.getSolicitante().getCorreoInstitucional(),
+                solicitud.getSolicitante().getNombres(),
+                solicitud.getTecnico() == null ? null : solicitud.getTecnico().getCorreoInstitucional(),
+                solicitud.getTecnico() == null ? null : solicitud.getTecnico().getNombres(),
+                paso.requiereTecnico() || EstadoNombre.ASIGNADO.equals(paso.destino())));
     }
 
     private Usuario tecnicoDelArea(Long tecnicoId, Solicitud solicitud) {

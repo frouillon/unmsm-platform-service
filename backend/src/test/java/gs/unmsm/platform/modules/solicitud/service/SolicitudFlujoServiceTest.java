@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -61,6 +62,8 @@ class SolicitudFlujoServiceTest {
     HistorialEstadoRepository historial;
     @Mock
     NotificacionService notificaciones;
+    @Mock
+    ApplicationEventPublisher eventos;
 
     private SolicitudFlujoService servicio;
 
@@ -75,7 +78,7 @@ class SolicitudFlujoServiceTest {
     @BeforeEach
     void crearServicio() {
         Clock relojFijo = Clock.fixed(AHORA.atZone(LIMA).toInstant(), LIMA);
-        servicio = new SolicitudFlujoService(solicitudes, estados, usuarios, historial, notificaciones, relojFijo);
+        servicio = new SolicitudFlujoService(solicitudes, estados, usuarios, historial, notificaciones, eventos, relojFijo);
     }
 
     @Test
